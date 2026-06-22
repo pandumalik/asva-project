@@ -1,0 +1,238 @@
+name: "Poll for Report Approval (30min Timeout)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      required_approvals:
+        description: "Number of /approve comments required (e.g., 2)"
+        required: true
+        default: "2"
+        type: string
+      report_path:
+        description: "Path to the report PDF (e.g., report.pdf)"
+        required: true
+        default: "report.pdf"
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  request-and-wait-for-approval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      APPROVERS_LIST: "pandu-malik"
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Generate Issue Body"
+        id: generate_body
+        run: |
+          pdf_url="${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/${{ inputs.report_path }}"
+
+          # Create the PNG path and URL by replacing the extension
+          png_path=$(echo "${{ inputs.report_path }}" | sed 's/\.pdf$/.png/')
+          png_url="${{ github.server_url }}/${{ github.repository }}/raw/${{ github.sha }}/${png_path}" # Use /raw/ for direct image embedding
+
+          formatted_approvers=$(echo "- ${APPROVERS_LIST}" | sed 's/,/\n          - /g')
+
+          cat << EOM >> $GITHUB_OUTPUT
+          body<<EOF
+          ## 📜 Report Approval Required (30 Min Window)
+
+          **Report:** [${{ inputs.report_path }}]($pdf_url)
+          **Run ID:** ${{ github.run_id }}
+
+          ---
+          ### Report Preview
+          ![Report Preview]($png_url)
+          ---
+
+          Please review the attached report. A total of **${{ inputs.required_approvals }}** approvals are required from the designated list.
+
+          - To **Deploy**, comment with \`/approve\`
+          - To reject, comment with \`/reject\`
+
+          **This approval request will automatically time out and fail in 30 minutes.**
+
+          **Allowed Approvers:**
+          ${formatted_approvers}
+          EOF
+          EOM
+
+      - name: "Create Approval Issue"
+        id: create_issue
+        uses: actions/github-script@v7
+        env:
+          ISSUE_BODY: ${{ steps.generate_body.outputs.body }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issueBody = process.env.ISSUE_BODY;
+
+            const result = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[30m TIMEOUT] Approval for Report: ${{ inputs.report_path }} (Run: ${{ github.run_id }})`,
+              body: issueBody
+            });
+
+            const issue_number = result.data.number;
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              labels: ['approval-poll-active']
+            });
+
+            core.setOutput('issue_number', issue_number);
+
+      - name: "Log Issue URL"
+        run: |
+          echo "Approval issue created: ${{ github.server_url }}/${{ github.repository }}/issues/${{ steps.create_issue.outputs.issue_number }}"
+          echo "Polling for 30 minutes... This will consume a runner."
+
+      - name: "Poll for Approval Comments"
+        id: poll
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue_number = ${{ steps.create_issue.outputs.issue_number }};
+            const required_approvals = parseInt('${{ inputs.required_approvals }}', 10);
+            const allowed_approvers = '${{ env.APPROVERS_LIST }}'.split(',').map(s => s.trim());
+
+            const poll_timeout_seconds = 1680;
+            const poll_interval_ms = 20 * 1000;
+            const start_time = Date.now();
+
+            let decision = 'timeout';
+            let final_user = 'system';
+
+            core.info(`Starting poll. Issue: ${issue_number}, Required: ${required_approvals}, Approvers: ${allowed_approvers}`);
+
+            while (Date.now() - start_time < poll_timeout_seconds * 1000) {
+              core.info("Checking for new comments...");
+              
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue_number,
+              });
+              
+              const approvals = new Set();
+              let rejection_found = false;
+
+              for (const comment of comments) {
+                const commenter = comment.user.login;
+                const body = comment.body.trim();
+
+                if (allowed_approvers.includes(commenter)) {
+                  if (body.startsWith('/approve')) {
+                    approvals.add(commenter);
+                  }
+                  if (body.startsWith('/reject')) {
+                    rejection_found = true;
+                    decision = 'rejected';
+                    final_user = commenter;
+                    core.info(`Rejection found by @${commenter}.`);
+                    break;
+                  }
+                }
+              }
+
+              if (rejection_found) break;
+
+              if (approvals.size >= required_approvals) {
+                decision = 'approved';
+                core.info(`Approval threshold met: ${approvals.size}/${required_approvals}.`);
+                break;
+              }
+
+              core.info(`Current state: ${approvals.size}/${required_approvals} approvals. No rejection. Polling again in ${poll_interval_ms/1000}s...`);
+              await new Promise(r => setTimeout(r, poll_interval_ms));
+            }
+
+            if (decision === 'timeout') {
+                core.info('Polling timed out.');
+            }
+
+            core.setOutput('decision', decision);
+            core.setOutput('user', final_user);
+
+      - name: "Handle Outcome"
+        id: outcome
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue_number = ${{ steps.create_issue.outputs.issue_number }};
+            const decision = '${{ steps.poll.outputs.decision }}';
+            const user = '${{ steps.poll.outputs.user }}' || 'system';
+            let comment_body = '';
+            let outcome_label = '';
+
+            if (decision === 'approved') {
+              comment_body = `✅ **APPROVED**. Threshold met. Closing issue.`;
+              outcome_label = 'approved';
+            } else if (decision === 'rejected') {
+              comment_body = `❌ **REJECTED** by @${user}. Closing issue.`;
+              outcome_label = 'rejected';
+            } else {
+              comment_body = `⏰ **TIMEOUT**. 30-minute polling window expired. Closing issue.`;
+              outcome_label = 'timeout';
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              body: comment_body
+            });
+
+            await github.rest.issues.removeLabel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              name: 'approval-poll-active'
+            });
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              labels: [outcome_label]
+            });
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              state: 'closed'
+            });
+
+      - name: "Run Post-Approval Steps"
+        if: steps.poll.outputs.decision == 'approved'
+        run: |
+          echo "APPROVAL RECEIVED. Running post-approval steps..."
+          echo "File to process: ${{ inputs.report_path }}"
+          ls -l ${{ inputs.report_path }}
+
+      - name: "Upload Approved Report (Example)"
+        if: steps.poll.outputs.decision == 'approved'
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-report-${{ github.run_id }}
+          path: ${{ inputs.report_path }}
+
+      - name: "Fail on Rejection or Timeout"
+        if: steps.poll.outputs.decision == 'rejected' || steps.poll.outputs.decision == 'timeout'
+        run: |
+          echo "Workflow was ${{ steps.poll.outputs.decision }}. Failing the run."
+          exit 1
