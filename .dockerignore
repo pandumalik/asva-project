@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.git
+.github
+.dockerignore
+Dockerfile
+project_inspection_report.md
+README.md
+db
+*.pdf
+*.log

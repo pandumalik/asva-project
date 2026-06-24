@@ -1,0 +1,142 @@
+[
+  {
+    "language": "JAVA",
+    "scanType": "SAST",
+    "vulnerabilityName": "CSRF protection is disabled",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "JAVA",
+    "scanType": "SAST",
+    "vulnerabilityName": "SQL Injection in query builder",
+    "severity": "CRITICAL",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "JS",
+    "scanType": "SAST",
+    "vulnerabilityName": "Use of hardcoded password",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "GO",
+    "scanType": "SAST",
+    "vulnerabilityName": "Weak cryptography algorithm",
+    "severity": "MEDIUM",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "PYTHON",
+    "scanType": "SAST",
+    "vulnerabilityName": "Insecure deserialization of untrusted input",
+    "severity": "CRITICAL",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "JAVA",
+    "scanType": "SAST",
+    "vulnerabilityName": "Log4j Remote Code Execution",
+    "severity": "CRITICAL",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "JS",
+    "scanType": "SAST",
+    "vulnerabilityName": "Console log left in production code",
+    "severity": "LOW",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "GO",
+    "scanType": "SAST",
+    "vulnerabilityName": "Path traversal vulnerability",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "PYTHON",
+    "scanType": "SAST",
+    "vulnerabilityName": "Unused import of security library",
+    "severity": "LOW",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "JAVA",
+    "scanType": "SAST",
+    "vulnerabilityName": "Spring Framework vulnerability",
+    "severity": "MEDIUM",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "IAC",
+    "scanType": "IAC",
+    "vulnerabilityName": "Storage bucket publicly accessible",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "IAC",
+    "scanType": "IAC",
+    "vulnerabilityName": "Kubernetes Pod running as root",
+    "severity": "MEDIUM",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "IAC",
+    "scanType": "IAC",
+    "vulnerabilityName": "SSH access open to public (0.0.0.0/0)",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "IAC",
+    "scanType": "IAC",
+    "vulnerabilityName": "Missing resource limits configuration",
+    "severity": "LOW",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "JS",
+    "scanType": "SAST",
+    "vulnerabilityName": "Prototype Pollution in dependency library",
+    "severity": "MEDIUM",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "JAVA",
+    "scanType": "SAST",
+    "vulnerabilityName": "Cross-Site Scripting (XSS) in templating engine",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "GO",
+    "scanType": "SAST",
+    "vulnerabilityName": "Unchecked error return value",
+    "severity": "LOW",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "PYTHON",
+    "scanType": "SAST",
+    "vulnerabilityName": "Command Injection in OS subprocess call",
+    "severity": "HIGH",
+    "deploymentDecision": "Hold"
+  },
+  {
+    "language": "JS",
+    "scanType": "SAST",
+    "vulnerabilityName": "Insecure cookie configuration missing Secure flag",
+    "severity": "MEDIUM",
+    "deploymentDecision": "Ignore"
+  },
+  {
+    "language": "JAVA",
+    "scanType": "SAST",
+    "vulnerabilityName": "Outdated version of dependency with CVEs",
+    "severity": "MEDIUM",
+    "deploymentDecision": "Ignore"
+  }
+]

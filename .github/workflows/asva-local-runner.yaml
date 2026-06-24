@@ -1,0 +1,387 @@
+name: ASVA Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      directory-path:
+        description: "Path to the target application directory"
+        required: false
+        default: "./target-apps"
+env:
+  SERVICE_NAME: "testing-incentive-depas"
+  STORAGE_BUCKET_NAME: "vulnerability-report-logs"
+
+jobs:
+  sonar-scan:
+    name: Static Analysis - SonarQube
+    runs-on: ${{ github.event.repository.name }}-runner
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enter target
+        run: |
+          cd ${{ github.event.inputs.directory-path }}/apps
+          ls && pwd
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          architecture: x64
+          distribution: "corretto"
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository/
+            ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: |
+            ${{ runner.os }}-sonar
+
+      - name: Setup Maven Action
+        uses: s4u/setup-maven-action@v1.18.0
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Auth google to docker
+        run: gcloud auth configure-docker ${{ secrets.GCP_DOCKER_REGION }} -q
+
+      - name: Verify with SonarQube
+        working-directory: ${{ github.event.inputs.directory-path }}/apps
+        env:
+          SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
+        run: |
+          UBUNTU_CODENAME=$(lsb_release -cs)
+          echo "Detected Ubuntu codename: $UBUNTU_CODENAME"
+          sudo tee /etc/apt/sources.list.d/multiverse.list > /dev/null <<EOF
+          deb http://archive.ubuntu.com/ubuntu/ $UBUNTU_CODENAME main restricted universe multiverse
+          deb http://archive.ubuntu.com/ubuntu/ $UBUNTU_CODENAME-updates main restricted universe multiverse
+          deb http://archive.ubuntu.com/ubuntu/ $UBUNTU_CODENAME-backports main restricted universe multiverse
+          deb http://security.ubuntu.com/ubuntu $UBUNTU_CODENAME-security main restricted universe multiverse
+          EOF
+          sudo apt-get update -y
+          sudo apt-get install -y ttf-mscorefonts-installer fontconfig
+          fc-cache -f -v
+          mvn verify sonar:sonar -Dsonar.projectKey="${{ env.SERVICE_NAME }}" -Dsonar.projectName="${{ env.SERVICE_NAME }}" -Dsonar.host.url=${{ secrets.SONARQUBE_URL }}
+
+      - name: Download SonarQube Issues Report (JSON)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONARQUBE_USER_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
+        run: |
+          curl -u "${SONAR_TOKEN}:" \
+            "${SONAR_HOST_URL}/api/hotspots/search?project=${{ env.SERVICE_NAME }}&ps=500" \
+            -o sonar-vulnerability-report.json
+
+      - name: Run Vulnerability Report Transform
+        id: mapper
+        uses: ./.github/actions/vulnerability-report-transform
+        with:
+          language: "JAVA"
+          scan_type: "SAST"
+          report_file_path: ./sonar-vulnerability-report.json
+          output_file_path: ./mapped-sonar-report.json
+
+      - name: Upload SonarQube Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-report-sonar-vulnerability-report
+          path: |
+            ./sonar-vulnerability-report.json
+            ./mapped-sonar-report.json
+
+  snyk-scans:
+    name: Snyk Code and Container Scan
+    runs-on: ${{ github.event.repository.name }}-runner
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          architecture: x64
+          distribution: "corretto"
+
+      - name: Setup Maven Action
+        uses: s4u/setup-maven-action@v1.18.0
+
+      - name: Enter target
+        run: |
+          cd ${{ github.event.inputs.directory-path }}/apps
+          ls && pwd
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Auth google to docker
+        run: gcloud auth configure-docker ${{ secrets.GCP_DOCKER_REGION }} -q
+
+      - name: Build and analyze
+        working-directory: ${{ github.event.inputs.directory-path }}/apps
+        run: |
+          make compile
+
+      - name: Build Docker image for scanning
+        run: docker build -t myapp:latest ${{ github.event.inputs.directory-path }}/apps
+
+      - name: Set up Snyk CLI
+        uses: snyk/actions/setup@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      - name: Run Snyk to check for vulnerabilities
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          snyk code test ${{ github.event.inputs.directory-path }}/apps \
+            --project-name=${{ env.SERVICE_NAME }} \
+            --json-file-output=snyk-code-results.json \
+            --report || true
+
+          snyk container test myapp:latest \
+            --file=${{ github.event.inputs.directory-path }}/apps/Dockerfile \
+            --project-name=${{ env.SERVICE_NAME }} \
+            --json-file-output=snyk-container-results.json \
+            --report || true
+
+      - name: Run Vulnerability Report Transform (Snyk Code)
+        id: mapper
+        uses: ./.github/actions/vulnerability-report-transform
+        with:
+          language: "JAVA"
+          scan_type: "SAST"
+          report_file_path: ./snyk-code-results.json
+          output_file_path: ./mapped-snyk-code-report.json
+
+      - name: Run Vulnerability Report Transform (Snyk Container)
+        id: mapper-container
+        uses: ./.github/actions/vulnerability-report-transform
+        with:
+          language: "JAVA"
+          scan_type: "SAST"
+          report_file_path: ./snyk-container-results.json
+          output_file_path: ./mapped-snyk-container-report.json
+
+      - name: Upload Snyk Code results
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-report-snyk
+          path: |
+            ./snyk-code-results.json
+            ./snyk-container-results.json
+            ./mapped-snyk-code-report.json
+            ./mapped-snyk-container-report.json
+
+  helm-chart-scan:
+    name: Helm Chart Scan (Trivy)
+    runs-on: ${{ github.event.repository.name }}-runner
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4.3.0
+        with:
+          version: "v3.19.0"
+
+      - name: Download Helm chart dependencies
+        working-directory: ${{ github.event.inputs.directory-path }}/helm
+        run: helm dependency update .
+
+      - name: Enter target
+        run: |
+          ls && pwd
+
+      - name: Enter target
+        run: |
+          cd ${{ github.event.inputs.directory-path }}/helm/charts
+          ls && pwd
+
+      - name: Render Helm chart to a file
+        run: |
+          helm template incentive-api-chart ./target-apps/helm \
+            --values ./target-apps/helm/values.yaml \
+            --values ./target-apps/helm/values-dev.yaml \
+            --set postgresql-crossplane.project="bfiproject" \
+            --set postgresql-crossplane.environment="dev" \
+            --set redis-crossplane.environment="dev" \
+            --set microservices-http.enabled=true \
+            > rendered-k8s-manifest.yaml
+
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@v0.2.3
+
+      - name: View rendered manifest
+        run: cat rendered-k8s-manifest.yaml
+
+      - name: Run Trivy scan on rendered YAML
+        continue-on-error: true
+        run: |
+          trivy config \
+            --format json \
+            --output trivy-report.json \
+            --exit-code 1 \
+            rendered-k8s-manifest.yaml
+
+      - name: Run Vulnerability Report Transform
+        id: mapper
+        uses: ./.github/actions/vulnerability-report-transform
+        with:
+          language: "JAVA"
+          scan_type: "IAC"
+          report_file_path: ./trivy-report.json
+          output_file_path: ./mapped-trivy-report.json
+
+      - name: Upload Trivy scan results
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-report-trivy
+          path: |
+            ./trivy-report.json
+            ./mapped-trivy-report.json
+
+  helm-chart-scan-2:
+    name: Helm Chart Scan (Checkov)
+    runs-on: ${{ github.event.repository.name }}-runner
+    outputs:
+      scan_result: ${{ steps.set_out.outputs.scan_result }}
+      map_result: ${{ steps.set_out.outputs.map_result }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4.3.0
+        with:
+          version: "v3.19.0"
+
+      - name: Download Helm chart dependencies
+        working-directory: ${{ github.event.inputs.directory-path }}/helm
+        run: helm dependency update .
+
+      - name: Enter target
+        run: |
+          ls && pwd
+
+      - name: Enter target
+        run: |
+          cd ${{ github.event.inputs.directory-path }}/helm/charts
+          ls && pwd
+
+      - name: Run Checkov Helm scan
+        uses: bridgecrewio/checkov-action@v12
+        continue-on-error: true
+        with:
+          directory: ./target-apps/helm
+          framework: helm
+          output_format: json
+          output_file_path: ./
+
+      - name: Run Vulnerability Report Transform
+        id: mapper # This ID is correct
+        uses: ./.github/actions/vulnerability-report-transform
+        with:
+          language: "JAVA"
+          scan_type: "IAC"
+          report_file_path: ./results_json.json
+          output_file_path: ./mapped-checkov-report.json
+
+      - name: Debug
+        run: |
+          ls -l
+
+      - name: Store outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-report-checkov
+          path: |
+            ./results_json.json
+            ./mapped-checkov-report.json
+
+  upload-log-to-gcs:
+    runs-on: ${{ github.event.repository.name }}-runner
+    needs: [sonar-scan, snyk-scans, helm-chart-scan, helm-chart-scan-2]
+    permissions:
+      contents: "read"
+      id-token: "write"
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "scan-report-*"
+          merge-multiple: true
+          path: ./scan-report
+
+      - name: Create Dir
+        run: |
+          mkdir -p ./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}
+          mv ./scan-report/*.json ./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}/
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          create_credentials_file: "true"
+          workload_identity_provider: "${{ secrets.BFI_DEVSECOPS_WIF_PROVIDER }}"
+          service_account: ${{ secrets.BFI_DEVSECOPS_WIF_SA }}
+          token_format: "access_token"
+          access_token_lifetime: "1200s"
+
+      - id: "upload-file"
+        uses: "google-github-actions/upload-cloud-storage@v3"
+        with:
+          path: "./scan-report/${{ env.SERVICE_NAME }}"
+          destination: ${{ env.STORAGE_BUCKET_NAME }}
+
+      - name: Send Mapped Vulnerabilities to Prediction API
+        continue-on-error: true
+        run: |
+          echo "Combining all mapped reports..."
+          REPORT_DIR="./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}"
+          SCAN_ID="scan-${{ github.run_id }}"
+          echo "SCAN_ID=$SCAN_ID" >> $GITHUB_ENV
+
+          find $REPORT_DIR -name 'mapped-*.json' -exec cat {} + | jq -s 'flatten' > combined_vulnerabilities.json || true
+
+          if [ ! -s combined_vulnerabilities.json ]; then
+              echo "No mapped files found. Creating empty vulnerability array."
+              echo "[]" > combined_vulnerabilities.json
+          fi
+
+          echo "Building final payload for /predict..."
+          jq -n --rawfile vulns_str combined_vulnerabilities.json \
+                --arg scanid ${{ github.run_id }} \
+                --arg reponame "${{ env.SERVICE_NAME }}" \
+             '{scanId: $scanid, algorithm: "rf", repositoryName: $reponame, vulnerabilities: ($vulns_str | fromjson)}' \
+             > payload.json
+
+          echo "---- API Payload (/predict) ----"
+          cat payload.json
+          echo "--------------------------------"
+
+          echo "Sending data to prediction API..."
+          curl -X POST -H "Content-Type: application/json" \
+               -d @payload.json \
+               https://depas.sit.bfi.co.id/predict \
+               --fail --show-error \
+               || echo "Failed to send data to prediction API. Continuing."
+
+      - name: Debug
+        run: |
+          ls -l
+          cat ./payload.json
+          cat ./combined_vulnerabilities.json
