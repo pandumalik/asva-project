@@ -1,0 +1,897 @@
+**********************
+PowerShell transcript start
+Start time: 20260625234952
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 4088
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+PS>TerminatingError(): "The pipeline has been stopped."
+**********************
+PowerShell transcript end
+End time: 20260625234953
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260625235018
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 4088
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+SonarQube is ready at http://localhost:9000
+
+
+>>> [2/2] Running Security Scans...
+----------------------------------------------------
+Scanning repository: bfi-incentive-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-incentive-api
+Service Name : bfi-incentive-api
+Language     : java
+Scan/Run ID  : scan-20260625-235019
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260625-235019
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Skipping scan: Neither 'mvn' (for Java Maven projects) nor 'sonar-scanner' CLI is available.
+    Downloading SonarQube Issues/Hotspots report...
+PS>TerminatingError(Invoke-RestMethod): "
+{
+  "errors": [
+    {
+      "msg": "Component key \u0027bfi-incentive-api\u0027 not found"
+    }
+  ]
+}"
+WARNING:     Failed to download/map SonarQube report: 
+{
+  "errors": [
+    {
+      "msg": "Component key \u0027bfi-incentive-api\u0027 not found"
+    }
+  ]
+}
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+    Running Snyk Container test...
+
+>>> [3/4] Running Trivy Scan...
+    Skipping Helm/Trivy scan: 'helm' and/or 'trivy' CLIs are not installed.
+
+>>> [4/4] Running Checkov Scan...
+    Skipping Checkov scan: 'checkov' CLI is not installed.
+
+>>> Finalizing scan reports...
+Combining 1 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260625-235019
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260625-235019\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260625-235019\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260625-235019\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bfi-insurance-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-insurance-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-insurance-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-insurance-api
+Service Name : bfi-insurance-api
+Language     : java
+Scan/Run ID  : scan-20260625-235059
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260625-235059
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Skipping scan: Neither 'mvn' (for Java Maven projects) nor 'sonar-scanner' CLI is available.
+    Downloading SonarQube Issues/Hotspots report...
+PS>TerminatingError(Invoke-RestMethod): "
+{
+  "errors": [
+    {
+      "msg": "Component key \u0027bfi-insurance-api\u0027 not found"
+    }
+  ]
+}"
+WARNING:     Failed to download/map SonarQube report: 
+{
+  "errors": [
+    {
+      "msg": "Component key \u0027bfi-insurance-api\u0027 not found"
+    }
+  ]
+}
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS>TerminatingError(Stop-Transcript): "An error occurred stopping transcription: The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+**********************
+PowerShell transcript end
+End time: 20260625235213
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260625235755
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 4088
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+SonarQube is ready at http://localhost:9000
+
+
+>>> [2/2] Running Security Scans...
+----------------------------------------------------
+Scanning repository: bfi-incentive-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-incentive-api
+Service Name : bfi-incentive-api
+Language     : java
+Scan/Run ID  : scan-20260625-235757
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260625-235757
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Maven not found on host. Running SonarQube scan inside a Maven Docker container...
+
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:126:21
+Line |
+ 126 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Docker Maven SonarQube scan failed.
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:126:21
+Line |
+ 126 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Docker Maven SonarQube scan failed.
+
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+PS>TerminatingError(run-all-local.ps1): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Scan script failed for repo bfi-incentive-api with exit code 1."
+**********************
+PowerShell transcript end
+End time: 20260626000004
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20260626000249
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\scripts\run-all-local.ps1 node
+Process ID: 20956
+PSVersion: 5.1.26100.8655
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8655
+BuildVersion: 10.0.26100.8655
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+SonarQube is ready at http://localhost:9000
+
+
+>>> [2/2] Running Security Scans...
+----------------------------------------------------
+Scanning repository: bfi-agency-ui (node)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-agency-ui
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-agency-ui
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-agency-ui
+Service Name : bfi-agency-ui
+Language     : node
+Scan/Run ID  : scan-20260626-000251
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-agency-ui\scan-20260626-000251
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+D:\personal\code\asva-project\scripts\local-runner.ps1 :     Docker SonarScanner CLI failed.
+At D:\personal\code\asva-project\scripts\run-all-local.ps1:126 char:21
++ ...             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,local-runner.ps1
+D:\personal\code\asva-project\scripts\local-runner.ps1 :     Docker SonarScanner CLI failed.
+At D:\personal\code\asva-project\scripts\run-all-local.ps1:126 char:21
++ ...             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,local-runner.ps1
+
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+PS>TerminatingError(run-all-local.ps1): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Scan script failed for repo bfi-agency-ui with exit code 1."
+**********************
+Windows PowerShell transcript end
+End time: 20260626000301
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626001345
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 4088
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+SonarQube is ready at http://localhost:9000
+
+
+>>> [2/2] Running Security Scans...
+----------------------------------------------------
+Scanning repository: bfi-incentive-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-incentive-api
+Service Name : bfi-incentive-api
+Language     : java
+Scan/Run ID  : scan-20260626-001346
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-001346
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:126:21
+Line |
+ 126 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Docker SonarScanner CLI failed.
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:126:21
+Line |
+ 126 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Docker SonarScanner CLI failed.
+
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+PS>TerminatingError(run-all-local.ps1): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Scan script failed for repo bfi-incentive-api with exit code 1."
+**********************
+PowerShell transcript end
+End time: 20260626001456
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20260626013433
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\scripts\run-all-local.ps1 -Language java
+Process ID: 13984
+PSVersion: 5.1.26100.8655
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8655
+BuildVersion: 10.0.26100.8655
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+SonarQube is ready at http://localhost:9000
+
+
+>>> [2/2] Running Security Scans...
+----------------------------------------------------
+Scanning repository: bfi-incentive-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-incentive-api
+Service Name : bfi-incentive-api
+Language     : java
+Scan/Run ID  : scan-20260626-013434
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-013434
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-013434
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-013434\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-013434\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-013434\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bfi-insurance-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-insurance-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-insurance-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-insurance-api
+Service Name : bfi-insurance-api
+Language     : java
+Scan/Run ID  : scan-20260626-014144
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-014144
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-014144
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-014144\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-014144\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-014144\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bfi-treasury-backoffice-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-treasury-backoffice-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-treasury-backoffice-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-treasury-backoffice-api
+Service Name : bfi-treasury-backoffice-api
+Language     : node
+Scan/Run ID  : scan-20260626-020350
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-treasury-backoffice-api\scan-20260626-020350
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+D:\personal\code\asva-project\scripts\local-runner.ps1 :     Docker SonarScanner CLI failed.
+At D:\personal\code\asva-project\scripts\run-all-local.ps1:126 char:21
++ ...             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,local-runner.ps1
+D:\personal\code\asva-project\scripts\local-runner.ps1 :     Docker SonarScanner CLI failed.
+At D:\personal\code\asva-project\scripts\run-all-local.ps1:126 char:21
++ ...             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,local-runner.ps1
+
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+PS>TerminatingError(run-all-local.ps1): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Scan script failed for repo bfi-treasury-backoffice-api with exit code 1."
+**********************
+Windows PowerShell transcript end
+End time: 20260626020453
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20260626020950
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\scripts\run-all-local.ps1 -Language java
+Process ID: 22692
+PSVersion: 5.1.26100.8655
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8655
+BuildVersion: 10.0.26100.8655
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-run-all-local.log
+=========================================================================
+                ASVA FULL LOCAL PIPELINE RUNNER (POWERSHELL)
+=========================================================================
+Workspace  : D:\personal\code\asva-project
+=========================================================================
+
+>>> [1/2] Starting Docker services (SonarQube)...
+Running 'docker-compose up -d'...
+
+Waiting for SonarQube to start up (this may take up to a minute)...
+SonarQube is ready at http://localhost:9000
+
+
+>>> [2/2] Running Security Scans...
+----------------------------------------------------
+Scanning repository: bfi-incentive-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-incentive-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-incentive-api
+Service Name : bfi-incentive-api
+Language     : java
+Scan/Run ID  : scan-20260626-020951
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-020951
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-020951
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-020951\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-020951\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-incentive-api\scan-20260626-020951\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bfi-insurance-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-insurance-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-insurance-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-insurance-api
+Service Name : bfi-insurance-api
+Language     : java
+Scan/Run ID  : scan-20260626-021703
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-021703
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-021703
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-021703\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-021703\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-insurance-api\scan-20260626-021703\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bfi-treasury-backoffice-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-treasury-backoffice-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-treasury-backoffice-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-treasury-backoffice-api
+Service Name : bfi-treasury-backoffice-api
+Language     : java
+Scan/Run ID  : scan-20260626-022537
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-treasury-backoffice-api\scan-20260626-022537
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-treasury-backoffice-api\scan-20260626-022537
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-treasury-backoffice-api\scan-20260626-022537\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-treasury-backoffice-api\scan-20260626-022537\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-treasury-backoffice-api\scan-20260626-022537\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bfi-treasury-batching-api (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bfi-treasury-batching-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bfi-treasury-batching-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-treasury-batching-api
+Service Name : bfi-treasury-batching-api
+Language     : java
+Scan/Run ID  : scan-20260626-022846
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-treasury-batching-api\scan-20260626-022846
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-treasury-batching-api\scan-20260626-022846
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-treasury-batching-api\scan-20260626-022846\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-treasury-batching-api\scan-20260626-022846\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-treasury-batching-api\scan-20260626-022846\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+----------------------------------------------------
+Scanning repository: bravo-agreement-service (java)
+----------------------------------------------------
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\java\bravo-agreement-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\java\bravo-agreement-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-agreement-service
+Service Name : bravo-agreement-service
+Language     : java
+Scan/Run ID  : scan-20260626-024020
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-agreement-service\scan-20260626-024020
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Trivy not found on host. Running inside Trivy Docker container...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-agreement-service\scan-20260626-024020
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-agreement-service\scan-20260626-024020\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-agreement-service\scan-20260626-024020\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bravo-agreement-service\scan-20260626-024020\payload.json -ContentType 'application/json'
+=========================================================================
+Transcript stopped, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+
+=========================================================================
+                   LOCAL PIPELINE SUMMARY
+=========================================================================
+Total Repos Scanned: 5
+Reports location:    D:\personal\code\asva-project\data\report/<service-name>/
+
+Reminder: Make sure your local Prediction & Report Service is running:
+  npm start
+
+To send reports to your local prediction service, see the Invoke-RestMethod command
+printed at the end of each scan's output above.
+=========================================================================
+**********************
+Windows PowerShell transcript end
+End time: 20260626030449
+**********************

@@ -3,6 +3,9 @@ const { predictWithRandomForest, predict } = require('../utils/ml');
 const { generatePDFService } = require('../utils/pdf');
 const { uploadPDFToGCS } = require('../utils/gcs');
 
+const fs = require('fs');
+const path = require('path');
+
 async function generateAndUploadReport(reportData, repositoryName) {
     try {
         console.log(`[PDF Job] Starting report generation for ${reportData.scanId}`);
@@ -11,6 +14,17 @@ async function generateAndUploadReport(reportData, repositoryName) {
             "BFI Finance",
             repositoryName
         );
+
+        // Save PDF locally first
+        const localDir = path.join(__dirname, `../data/report/${repositoryName}/${reportData.scanId}`);
+        if (fs.existsSync(localDir)) {
+            const localPath = path.join(localDir, 'vulnerability-report.pdf');
+            fs.writeFileSync(localPath, Buffer.from(pdfBuffer));
+            console.log(`[PDF Job] Successfully saved PDF locally to ${localPath}`);
+        } else {
+            console.warn(`[PDF Job] Local directory ${localDir} does not exist. Skipping local save.`);
+        }
+
         const destinationPath = `${repositoryName}/${reportData.scanId}/vulnerability-report.pdf`;
         await uploadPDFToGCS(Buffer.from(pdfBuffer), destinationPath);
         console.log(`[PDF Job] Successfully finished for ${reportData.scanId}`);

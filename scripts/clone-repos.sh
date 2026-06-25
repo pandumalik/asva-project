@@ -9,7 +9,7 @@ WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Define paths
 INPUT_FILE="$SCRIPT_DIR/repo-list.txt"
-TARGET_DIR="$WORKSPACE_DIR/sample-repo"
+TARGET_DIR="$WORKSPACE_DIR/data/apps-repo"
 
 # Ensure the input file exists
 if [ ! -f "$INPUT_FILE" ]; then
@@ -29,7 +29,7 @@ fi
 
 echo "========================================"
 echo "Starting clone process..."
-echo "Input file   : $INPUT_FILE"`
+echo "Input file   : $INPUT_FILE"
 echo "Target dir   : $TARGET_DIR"
 echo "Clone method : $CLONE_METHOD"
 echo "========================================"
