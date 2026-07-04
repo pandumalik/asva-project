@@ -1,12 +1,26 @@
 name: ASVA Runner
 
 on:
+  workflow_call:
+    inputs:
+      directory-path:
+        description: "Path to the target application directory"
+        required: false
+        type: string
+        default: "./target-apps"
+      language:
+        description: "The primary programming language of the repository"
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       directory-path:
         description: "Path to the target application directory"
         required: false
         default: "./target-apps"
+      language:
+        description: "The primary programming language of the repository"
+        required: true
 env:
   SERVICE_NAME: "testing-incentive-depas"
   STORAGE_BUCKET_NAME: "vulnerability-report-logs"
@@ -22,10 +36,11 @@ jobs:
 
       - name: Enter target
         run: |
-          cd ${{ github.event.inputs.directory-path }}/apps
+          cd ${{ inputs.directory-path }}/apps
           ls && pwd
 
       - name: Set up JDK 17
+        if: ${{ inputs.language == 'JAVA' }}
         uses: actions/setup-java@v4
         with:
           java-version: "17"
@@ -33,6 +48,7 @@ jobs:
           distribution: "corretto"
 
       - name: Cache Maven packages
+        if: ${{ inputs.language == 'JAVA' }}
         uses: actions/cache@v4
         with:
           path: |
@@ -43,7 +59,20 @@ jobs:
             ${{ runner.os }}-sonar
 
       - name: Setup Maven Action
+        if: ${{ inputs.language == 'JAVA' }}
         uses: s4u/setup-maven-action@v1.18.0
+
+      - name: Set up Go
+        if: ${{ inputs.language == 'GO' }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.8'
+
+      - name: Set up NodeJS
+        if: ${{ inputs.language == 'NODEJS' }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
@@ -51,8 +80,9 @@ jobs:
       - name: Auth google to docker
         run: gcloud auth configure-docker ${{ secrets.GCP_DOCKER_REGION }} -q
 
-      - name: Verify with SonarQube
-        working-directory: ${{ github.event.inputs.directory-path }}/apps
+      - name: Verify with SonarQube (Java)
+        if: ${{ inputs.language == 'JAVA' }}
+        working-directory: ${{ inputs.directory-path }}/apps
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
@@ -70,6 +100,20 @@ jobs:
           fc-cache -f -v
           mvn verify sonar:sonar -Dsonar.projectKey="${{ env.SERVICE_NAME }}" -Dsonar.projectName="${{ env.SERVICE_NAME }}" -Dsonar.host.url=${{ secrets.SONARQUBE_URL }}
 
+      - name: Verify with SonarQube (Node/Go)
+        if: ${{ inputs.language == 'NODEJS' || inputs.language == 'GO' }}
+        working-directory: ${{ inputs.directory-path }}/apps
+        env:
+          SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
+        run: |
+          curl --create-dirs -sSLo $HOME/.sonar/sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.1.0.4477-linux-x64.zip
+          unzip $HOME/.sonar/sonar-scanner.zip -d $HOME/.sonar/
+          $HOME/.sonar/sonar-scanner-6.1.0.4477-linux-x64/bin/sonar-scanner \
+            -Dsonar.projectKey="${{ env.SERVICE_NAME }}" \
+            -Dsonar.projectName="${{ env.SERVICE_NAME }}" \
+            -Dsonar.host.url=${{ secrets.SONARQUBE_URL }}
+
       - name: Download SonarQube Issues Report (JSON)
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_USER_TOKEN }}
@@ -83,7 +127,7 @@ jobs:
         id: mapper
         uses: ./.github/actions/vulnerability-report-transform
         with:
-          language: "JAVA"
+          language: "${{ inputs.language }}"
           scan_type: "SAST"
           report_file_path: ./sonar-vulnerability-report.json
           output_file_path: ./mapped-sonar-report.json
@@ -107,6 +151,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Set up JDK 17
+        if: ${{ inputs.language == 'JAVA' }}
         uses: actions/setup-java@v4
         with:
           java-version: "17"
@@ -114,11 +159,24 @@ jobs:
           distribution: "corretto"
 
       - name: Setup Maven Action
+        if: ${{ inputs.language == 'JAVA' }}
         uses: s4u/setup-maven-action@v1.18.0
+
+      - name: Set up Go
+        if: ${{ inputs.language == 'GO' }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.8'
+
+      - name: Set up NodeJS
+        if: ${{ inputs.language == 'NODEJS' }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
 
       - name: Enter target
         run: |
-          cd ${{ github.event.inputs.directory-path }}/apps
+          cd ${{ inputs.directory-path }}/apps
           ls && pwd
 
       - name: Set up Cloud SDK
@@ -127,13 +185,26 @@ jobs:
       - name: Auth google to docker
         run: gcloud auth configure-docker ${{ secrets.GCP_DOCKER_REGION }} -q
 
-      - name: Build and analyze
-        working-directory: ${{ github.event.inputs.directory-path }}/apps
+      - name: Build and analyze (Java)
+        if: ${{ inputs.language == 'JAVA' }}
+        working-directory: ${{ inputs.directory-path }}/apps
         run: |
           make compile
 
+      - name: Build (Go)
+        if: ${{ inputs.language == 'GO' }}
+        working-directory: ${{ inputs.directory-path }}/apps
+        run: |
+          go mod vendor
+
+      - name: Build (NodeJS)
+        if: ${{ inputs.language == 'NODEJS' }}
+        working-directory: ${{ inputs.directory-path }}/apps
+        run: |
+          yarn install
+
       - name: Build Docker image for scanning
-        run: docker build -t myapp:latest ${{ github.event.inputs.directory-path }}/apps
+        run: docker build -t myapp:latest ${{ inputs.directory-path }}/apps
 
       - name: Set up Snyk CLI
         uses: snyk/actions/setup@master
@@ -145,13 +216,13 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          snyk code test ${{ github.event.inputs.directory-path }}/apps \
+          snyk code test ${{ inputs.directory-path }}/apps \
             --project-name=${{ env.SERVICE_NAME }} \
             --json-file-output=snyk-code-results.json \
             --report || true
 
           snyk container test myapp:latest \
-            --file=${{ github.event.inputs.directory-path }}/apps/Dockerfile \
+            --file=${{ inputs.directory-path }}/apps/Dockerfile \
             --project-name=${{ env.SERVICE_NAME }} \
             --json-file-output=snyk-container-results.json \
             --report || true
@@ -160,7 +231,7 @@ jobs:
         id: mapper
         uses: ./.github/actions/vulnerability-report-transform
         with:
-          language: "JAVA"
+          language: "${{ inputs.language }}"
           scan_type: "SAST"
           report_file_path: ./snyk-code-results.json
           output_file_path: ./mapped-snyk-code-report.json
@@ -169,7 +240,7 @@ jobs:
         id: mapper-container
         uses: ./.github/actions/vulnerability-report-transform
         with:
-          language: "JAVA"
+          language: "${{ inputs.language }}"
           scan_type: "SAST"
           report_file_path: ./snyk-container-results.json
           output_file_path: ./mapped-snyk-container-report.json
@@ -197,7 +268,7 @@ jobs:
           version: "v3.19.0"
 
       - name: Download Helm chart dependencies
-        working-directory: ${{ github.event.inputs.directory-path }}/helm
+        working-directory: ${{ inputs.directory-path }}/helm
         run: helm dependency update .
 
       - name: Enter target
@@ -206,7 +277,7 @@ jobs:
 
       - name: Enter target
         run: |
-          cd ${{ github.event.inputs.directory-path }}/helm/charts
+          cd ${{ inputs.directory-path }}/helm/charts
           ls && pwd
 
       - name: Render Helm chart to a file
@@ -239,7 +310,7 @@ jobs:
         id: mapper
         uses: ./.github/actions/vulnerability-report-transform
         with:
-          language: "JAVA"
+          language: "${{ inputs.language }}"
           scan_type: "IAC"
           report_file_path: ./trivy-report.json
           output_file_path: ./mapped-trivy-report.json
@@ -268,7 +339,7 @@ jobs:
           version: "v3.19.0"
 
       - name: Download Helm chart dependencies
-        working-directory: ${{ github.event.inputs.directory-path }}/helm
+        working-directory: ${{ inputs.directory-path }}/helm
         run: helm dependency update .
 
       - name: Enter target
@@ -277,7 +348,7 @@ jobs:
 
       - name: Enter target
         run: |
-          cd ${{ github.event.inputs.directory-path }}/helm/charts
+          cd ${{ inputs.directory-path }}/helm/charts
           ls && pwd
 
       - name: Run Checkov Helm scan
@@ -293,7 +364,7 @@ jobs:
         id: mapper # This ID is correct
         uses: ./.github/actions/vulnerability-report-transform
         with:
-          language: "JAVA"
+          language: "${{ inputs.language }}"
           scan_type: "IAC"
           report_file_path: ./results_json.json
           output_file_path: ./mapped-checkov-report.json
@@ -385,3 +456,5 @@ jobs:
           ls -l
           cat ./payload.json
           cat ./combined_vulnerabilities.json
+
+

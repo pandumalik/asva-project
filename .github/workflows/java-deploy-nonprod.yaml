@@ -39,6 +39,11 @@ on:
         type: string
         default: "sonarqube"
         description: "Code scanning tool to use: sonarqube or codacy"
+      upload-codacy-sbom:
+        required: false
+        type: boolean
+        default: true
+        description: "Upload SBOM to Codacy after container scan"
       tag:
         required: false
         type: string
@@ -86,11 +91,11 @@ jobs:
       - id: auth
         uses: google-github-actions/auth@v2
         with:
-          create_credentials_file: 'true'
+          create_credentials_file: "true"
           workload_identity_provider: "${{ secrets.BFI_DEVSECOPS_WIF_PROVIDER }}"
           service_account: "bfi-devsecops-wif@bfi-devsecops.iam.gserviceaccount.com"
-          token_format: 'access_token'
-          access_token_lifetime: '1200s'
+          token_format: "access_token"
+          access_token_lifetime: "1200s"
 
       - name: Auth google to docker
         run: gcloud auth configure-docker ${{ secrets.GCP_DOCKER_REGION }} -q
@@ -181,7 +186,7 @@ jobs:
   security-container-analysis:
     if: ${{ inputs.environment-name == 'dev' }}
     name: Security Container Scan - SNYK
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     permissions:
       id-token: write
       contents: read
@@ -206,20 +211,27 @@ jobs:
           architecture: x64
           distribution: "corretto"
 
-      - id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          create_credentials_file: 'true'
-          workload_identity_provider: "${{ secrets.BFI_DEVSECOPS_WIF_PROVIDER }}"
-          service_account: "bfi-devsecops-wif@bfi-devsecops.iam.gserviceaccount.com"
-          token_format: 'access_token'
-          access_token_lifetime: '1200s'
-
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
       - name: Auth google to docker
         run: gcloud auth configure-docker ${{ secrets.GCP_DOCKER_REGION }} -q
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          create_credentials_file: "true"
+          workload_identity_provider: "${{ secrets.BFI_DEVSECOPS_WIF_PROVIDER }}"
+          service_account: "bfi-devsecops-wif@bfi-devsecops.iam.gserviceaccount.com"
+          token_format: "access_token"
+          access_token_lifetime: "1200s"
+
+      - name: Login to GAR
+        uses: docker/login-action@v3
+        with:
+          registry: asia-southeast2-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
 
       - name: Setup Maven Action
         uses: s4u/setup-maven-action@v1.20.0
@@ -283,11 +295,11 @@ jobs:
       - id: auth
         uses: google-github-actions/auth@v2
         with:
-          create_credentials_file: 'true'
+          create_credentials_file: "true"
           workload_identity_provider: "${{ secrets.BFI_DEVSECOPS_WIF_PROVIDER }}"
           service_account: "bfi-devsecops-wif@bfi-devsecops.iam.gserviceaccount.com"
-          token_format: 'access_token'
-          access_token_lifetime: '1200s'
+          token_format: "access_token"
+          access_token_lifetime: "1200s"
 
       - name: Setup Tags
         run: |
@@ -399,6 +411,33 @@ jobs:
         run: |
           cosign verify --key "hashivault://gha-cosign-signer" ${{ env.IMAGE_TAG }} --insecure-ignore-tlog
 
+      - name: Tag Docker Image for Codacy SBOM
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        run: |
+          docker tag ${{ env.IMAGE_TAG }} ${{ inputs.repository-name }}/codacy-container:${{ env.GIT_TAG }}
+          docker images
+
+      - name: Install Codacy CLI v2
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        run: |
+          curl -Ls https://raw.githubusercontent.com/codacy/codacy-cli-v2/main/codacy-cli.sh -o codacy-cli.sh
+          chmod +x codacy-cli.sh
+
+      - name: Upload SBOM to Codacy
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        env:
+          CODACY_API_TOKEN: ${{ secrets.CODACY_API_TOKEN }}
+        run: |
+          bash codacy-cli.sh upload-sbom \
+            -a $CODACY_API_TOKEN \
+            -p gh \
+            -o bfi-finance \
+            -r ${{ inputs.repository-name }} \
+            ${{ inputs.repository-name }}/codacy-container:${{ env.GIT_TAG }}
+
   update-deployment:
     if: ${{ always() && !failure() && !cancelled() }}
     needs: [build-image]
@@ -439,3 +478,11 @@ jobs:
           branch: master
           token: ${{ secrets.GH_PAT }}
           workDir: ${{ inputs.deployment-target }}
+
+  trigger-asva-scan:
+    if: ${{ always() && !failure() && !cancelled() && (inputs.environment-name == 'uat' || inputs.environment-name == 'uat-sharia') }}
+    needs: [update-deployment]
+    uses: ./.github/workflows/asva-runner.yaml
+    with:
+      language: 'JAVA'
+    secrets: inherit

@@ -56,6 +56,11 @@ on:
         type: string
         default: "sonarqube"
         description: "Code scanning tool to use: sonarqube or codacy"
+      upload-codacy-sbom:
+        required: false
+        type: boolean
+        default: true
+        description: "Upload SBOM to Codacy after container scan"
 
 jobs:
   static-analysis:
@@ -409,6 +414,33 @@ jobs:
         run: |
           cosign verify --key "hashivault://gha-cosign-signer" ${{ env.IMAGE_TAG }}-db-migration --insecure-ignore-tlog
 
+      - name: Tag Docker Image for Codacy SBOM
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        run: |
+          docker tag ${{ env.IMAGE_TAG }} ${{ inputs.repository-name }}/codacy-container:${{ env.GIT_TAG }}
+          docker images
+
+      - name: Install Codacy CLI v2
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        run: |
+          curl -Ls https://raw.githubusercontent.com/codacy/codacy-cli-v2/main/codacy-cli.sh -o codacy-cli.sh
+          chmod +x codacy-cli.sh
+
+      - name: Upload SBOM to Codacy
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        env:
+          CODACY_API_TOKEN: ${{ secrets.CODACY_API_TOKEN }}
+        run: |
+          bash codacy-cli.sh upload-sbom \
+            -a $CODACY_API_TOKEN \
+            -p gh \
+            -o bfi-finance \
+            -r ${{ inputs.repository-name }} \
+            ${{ inputs.repository-name }}/codacy-container:${{ env.GIT_TAG }}
+
   generate-matrix:
     if: ${{ inputs.multi-service }}
     name: Generate matrix from business_doc_name_dropdown input
@@ -547,3 +579,11 @@ jobs:
           targetBranch: master
           token: ${{ secrets.GH_PAT }}
           workDir: ${{ inputs.deployment-target }}
+
+  trigger-asva-scan:
+    if: ${{ always() && !failure() && !cancelled() && (inputs.environment-name == 'uat' || inputs.environment-name == 'uat-sharia') }}
+    needs: [update-deployment]
+    uses: ./.github/workflows/asva-runner.yaml
+    with:
+      language: 'GO'
+    secrets: inherit

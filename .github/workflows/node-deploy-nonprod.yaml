@@ -43,6 +43,11 @@ on:
         type: string
         default: "sonarqube"
         description: "Code scanning tool to use: sonarqube or codacy"
+      upload-codacy-sbom:
+        required: false
+        type: boolean
+        default: true
+        description: "Upload SBOM to Codacy after container scan"
       tag:
         required: false
         type: string
@@ -115,7 +120,7 @@ jobs:
     if: ${{ inputs.environment-name == 'dev' }}
     name: Security Scan - SNYK
     runs-on: ${{ inputs.runner }}
-    needs: [ lint-code ]
+    needs: [lint-code]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -304,6 +309,33 @@ jobs:
       - name: Push image to GAR (SHA)
         run: docker push ${{ env.IMAGE_TAG }}
 
+      - name: Tag Docker Image for Codacy SBOM
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        run: |
+          docker tag ${{ env.IMAGE_TAG }} ${{ inputs.repository-name }}/codacy-container:${{ env.GIT_TAG }}
+          docker images
+
+      - name: Install Codacy CLI v2
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        run: |
+          curl -Ls https://raw.githubusercontent.com/codacy/codacy-cli-v2/main/codacy-cli.sh -o codacy-cli.sh
+          chmod +x codacy-cli.sh
+
+      - name: Upload SBOM to Codacy
+        if: ${{ inputs.environment-name == 'sit' && inputs.upload-codacy-sbom }}
+        continue-on-error: true
+        env:
+          CODACY_API_TOKEN: ${{ secrets.CODACY_API_TOKEN }}
+        run: |
+          bash codacy-cli.sh upload-sbom \
+            -a $CODACY_API_TOKEN \
+            -p gh \
+            -o bfi-finance \
+            -r ${{ inputs.repository-name }} \
+            ${{ inputs.repository-name }}/codacy-container:${{ env.GIT_TAG }}
+
   update-deployment:
     if: ${{ always() && !failure() && !cancelled() }}
     needs: [build-code]
@@ -344,3 +376,11 @@ jobs:
           branch: master
           token: ${{ secrets.GH_PAT }}
           workDir: ${{ inputs.deployment-target }}
+
+  trigger-asva-scan:
+    if: ${{ always() && !failure() && !cancelled() && (inputs.environment-name == 'uat' || inputs.environment-name == 'uat-sharia') }}
+    needs: [update-deployment]
+    uses: ./.github/workflows/asva-runner.yaml
+    with:
+      language: 'NODEJS'
+    secrets: inherit
