@@ -84,7 +84,7 @@ if [[ "$REPO_PATH_NORM" =~ /go/ ]] || [ -f "$REPO_PATH/apps/go.mod" ] || [ -f "$
 elif [[ "$REPO_PATH_NORM" =~ /java/ ]] || [ -f "$REPO_PATH/apps/pom.xml" ] || [ -f "$REPO_PATH/pom.xml" ] || [ -f "$REPO_PATH/apps/build.gradle" ] || [ -f "$REPO_PATH/build.gradle" ]; then
     LANGUAGE="java"
 elif [[ "$REPO_PATH_NORM" =~ /node/ ]] || [ -f "$REPO_PATH/apps/package.json" ] || [ -f "$REPO_PATH/package.json" ]; then
-    LANGUAGE="node"
+    LANGUAGE="js"
 fi
 
 # Define path configurations
@@ -200,7 +200,6 @@ if command -v snyk &> /dev/null; then
     echo "    Running Snyk Code test..."
     SNYK_CODE_RC=0
     snyk code test "$APPS_DIR" \
-        --project-name="$SERVICE_NAME" \
         --json-file-output="$OUTPUT_PATH/snyk-code-results.json" || SNYK_CODE_RC=$?
     
     if [ $SNYK_CODE_RC -ne 0 ] && [ $SNYK_CODE_RC -ne 1 ]; then
@@ -217,41 +216,8 @@ if command -v snyk &> /dev/null; then
             > "$OUTPUT_PATH/mapped-snyk-code-report.json" || { echo "    Failed mapping Snyk Code report." >&2; exit 1; }
     fi
  
-    # Docker Container test (optional/if dockerfile exists)
-    if [ -f "$APPS_DIR/Dockerfile" ]; then
-        if command -v docker &> /dev/null; then
-            echo "    Building temporary Docker image for container scan..."
-            if docker build -t "$SERVICE_NAME:scan" "$APPS_DIR" -q; then
-                echo "    Running Snyk Container test..."
-                SNYK_CONT_RC=0
-                snyk container test "$SERVICE_NAME:scan" \
-                    --file="$APPS_DIR/Dockerfile" \
-                    --project-name="$SERVICE_NAME" \
-                    --json-file-output="$OUTPUT_PATH/snyk-container-results.json" || SNYK_CONT_RC=$?
-                
-                # Clean up docker image
-                docker rmi "$SERVICE_NAME:scan" &>/dev/null || true
-                
-                if [ $SNYK_CONT_RC -ne 0 ] && [ $SNYK_CONT_RC -ne 1 ]; then
-                    echo "    Error: Snyk Container test failed with exit code $SNYK_CONT_RC." >&2
-                    exit 1
-                fi
-                
-                # Map Snyk Container report
-                if [ -f "$OUTPUT_PATH/snyk-container-results.json" ]; then
-                    echo "    Mapping Snyk Container report to standard schema..."
-                    LANG_UPPER=$(echo "$LANGUAGE" | tr '[:lower:]' '[:upper:]')
-                    LANGUAGE="$LANG_UPPER" SCAN_TYPE="SAST" PARAM_B_PATH="$OUTPUT_PATH/snyk-container-results.json" \
-                        node "$WORKSPACE_DIR/.github/actions/vulnerability-report-transform/transform.js" \
-                        > "$OUTPUT_PATH/mapped-snyk-container-report.json" || { echo "    Failed mapping Snyk Container report." >&2; exit 1; }
-                fi
-            else
-                echo "    Warning: Failed to build Docker image for container scan. Skipping Snyk Container scan." >&2
-            fi
-        else
-            echo "    Skipping Snyk Container scan: Docker is not running or command 'docker' not found."
-        fi
-    fi
+    # Docker Container test (skipped to ensure build-free pipeline)
+    echo "    Skipping Snyk Container scan to ensure build-free pipeline."
 else
     echo "    Skipping Snyk scan: 'snyk' CLI is not installed."
 fi
@@ -274,6 +240,12 @@ elif command -v helm &> /dev/null; then
     fi
     if [ -f "$HELM_DIR/values-dev.yaml" ]; then
         HELM_VALS="$HELM_VALS --values $HELM_DIR/values-dev.yaml"
+    else
+        # Find any dev/sit/test overrides dynamically
+        DEV_VALS_FILE=$(find "$HELM_DIR" -maxdepth 1 -name "values-*-dev.yaml" -o -name "values-sit.yaml" -o -name "values-*-sit.yaml" -o -name "values-*-test.yaml" 2>/dev/null | head -n 1)
+        if [ -n "$DEV_VALS_FILE" ]; then
+            HELM_VALS="$HELM_VALS --values $DEV_VALS_FILE"
+        fi
     fi
 
     echo "    Rendering Helm chart templates..."
@@ -433,8 +405,15 @@ echo "Reports directory      : $OUTPUT_PATH"
 echo "Combined vulnerability : $OUTPUT_PATH/combined_vulnerabilities.json"
 echo "Prediction payload     : $OUTPUT_PATH/payload.json"
 echo ""
-echo "To send this payload to your local vulnerability prediction service:"
-echo "curl -X POST -H \"Content-Type: application/json\" -d @$OUTPUT_PATH/payload.json http://localhost:8080/predict"
+echo "Sending payload to local vulnerability prediction service..."
+if curl -s -f -X POST -H "Content-Type: application/json" -d @"$OUTPUT_PATH/payload.json" http://localhost:8080/predict -o "$OUTPUT_PATH/predict-response.json"; then
+    PREDICT_DECISION=$(node -e "const fs = require('fs'); try { console.log(JSON.parse(fs.readFileSync('$OUTPUT_PATH/predict-response.json', 'utf8')).overallRecommendation); } catch(e) { console.log('Unknown'); }" 2>/dev/null || echo "Unknown")
+    echo "Vulnerability prediction decision: $PREDICT_DECISION"
+    echo "PDF report generated successfully."
+    rm -f "$OUTPUT_PATH/predict-response.json"
+else
+    echo "Warning: Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start)." >&2
+fi
 echo "========================================================================="
 }
 

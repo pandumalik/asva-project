@@ -89,6 +89,51 @@ if (-not [string]::IsNullOrEmpty($ComposeCmd)) {
 Write-Host ""
 
 # -------------------------------------------------------------------------
+# Step 1.5: Start Prediction & Report Service
+# -------------------------------------------------------------------------
+Write-Host ">>> [1.5/2] Checking Prediction & Report Service..."
+$ServiceReady = $false
+try {
+    $Response = Invoke-WebRequest -Uri "http://localhost:8080/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+    if ($Response.StatusCode -eq 200) {
+        Write-Host "Prediction Service is already running on http://localhost:8080"
+        $ServiceReady = $true
+    }
+} catch {
+    # Ignore and attempt to start
+}
+
+if (-not $ServiceReady) {
+    Write-Host "Prediction Service is not running. Starting it in the background..."
+    
+    # Start npm start in the background
+    $env:PORT = "8080"
+    Start-Process -FilePath "npm.cmd" -ArgumentList "start" -WorkingDirectory $WorkspaceDir -NoNewWindow -ErrorAction SilentlyContinue
+    
+    # Wait for the service to become ready
+    Write-Host -NoNewline "Waiting for Prediction Service to start up (up to 30 seconds)"
+    for ($i = 0; $i -lt 6; $i++) {
+        Start-Sleep -Seconds 5
+        try {
+            $Response = Invoke-WebRequest -Uri "http://localhost:8080/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+            if ($Response.StatusCode -eq 200) {
+                $ServiceReady = $true
+                break
+            }
+        } catch {
+            Write-Host -NoNewline "."
+        }
+    }
+    Write-Host ""
+    if ($ServiceReady) {
+        Write-Host "Prediction Service is ready at http://localhost:8080"
+    } else {
+        Write-Warning "Prediction Service failed to start on port 8080. Scans will continue, but PDF reports won't be generated automatically."
+    }
+}
+Write-Host ""
+
+# -------------------------------------------------------------------------
 # Step 2: Run Local Scans on Cloned Repositories
 # -------------------------------------------------------------------------
 Write-Host ">>> [2/2] Running Security Scans..."

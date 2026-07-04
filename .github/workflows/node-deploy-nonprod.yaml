@@ -1,0 +1,346 @@
+name: CI Nonprod
+run-name: CI - [${{ inputs.environment-name }} - ${{ inputs.repository-name }}]
+on:
+  workflow_call:
+    inputs:
+      artifact-path:
+        required: false
+        type: string
+      deployment-target:
+        required: false
+        type: string
+      environment-name:
+        required: true
+        type: string
+      node-version:
+        required: false
+        type: string
+        default: "20"
+      repository-name:
+        required: true
+        type: string
+      runner:
+        type: string
+        description: "Runner to be used for this workflow"
+        required: false
+        default: ubuntu-latest
+      service:
+        required: true
+        type: string
+      snyk-org:
+        required: true
+        type: string
+      sonar-exclusions:
+        required: false
+        type: string
+        default: "true"
+      sonar-coverage-exclusions:
+        required: false
+        type: string
+        default: "true"
+      scanning-tool:
+        required: false
+        type: string
+        default: "sonarqube"
+        description: "Code scanning tool to use: sonarqube or codacy"
+      tag:
+        required: false
+        type: string
+
+jobs:
+  dependency-cache:
+    name: Get dependency cache key
+    runs-on: ${{ inputs.runner }}
+    outputs:
+      dependency_sum: ${{ steps.hash_dependency.outputs.dependency_sum }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - id: read_dependency
+        name: Read package.json
+        run: echo "package_json=$(jq -c . < ./package.json)" >> $GITHUB_ENV
+
+      - id: hash_dependency
+        name: Hash package.json dependencies
+        run: |
+          dependency_sum=$(echo ${{ fromJson(env.package_json).dependencies }} | sha256sum)
+          echo "dependency_sum=$dependency_sum" >> $GITHUB_OUTPUT
+
+  lint-code:
+    if: ${{ inputs.environment-name == 'dev' }}
+    name: Lint and Style Check Code - ESLint
+    runs-on: ${{ inputs.runner }}
+    outputs:
+      dependency_sum: ${{ steps.hash_dependency.outputs.dependency_sum }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up environment variables
+        run: |
+          echo "GH_PACKAGE_READ_TOKEN=${{ secrets.GH_PAT }}" >> .env.yarn
+
+      - id: read_dependency
+        name: Read package.json
+        run: echo "package_json=$(jq -c . < ./package.json)" >> $GITHUB_ENV
+
+      - id: hash_dependency
+        name: Hash package.json dependencies
+        run: |
+          dependency_sum=$(echo ${{ fromJson(env.package_json).dependencies }} | sha256sum)
+          echo "dependency_sum=$dependency_sum" >> $GITHUB_OUTPUT
+
+      - name: Set up NodeJS
+        uses: actions/setup-node@v2
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Cache NPM packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ needs.dependency_cache.outputs.dependency_sum }}
+
+      - name: Check Code Style with Prettier
+        run: |
+          git config --global url."https://${{ secrets.GH_BRAVO_USERNAME }}:${{ secrets.GH_PAT }}@github.com".insteadOf "https://github.com"
+          echo "@bfi-finance:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GH_PAT }}" >> .npmrc
+          make check-style
+
+  security-analysis:
+    if: ${{ inputs.environment-name == 'dev' }}
+    name: Security Scan - SNYK
+    runs-on: ${{ inputs.runner }}
+    needs: [ lint-code ]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up environment variables
+        run: |
+          echo "GH_PACKAGE_READ_TOKEN=${{ secrets.GH_PAT }}" >> .env.yarn
+
+      - name: Set up NodeJS
+        uses: actions/setup-node@v2
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Sync Yarn
+        run: |
+          git config --global url."https://${{ secrets.GH_BRAVO_USERNAME }}:${{ secrets.GH_PAT }}@github.com".insteadOf "https://github.com"
+          echo "@bfi-finance:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GH_PAT }}" >> .npmrc
+          yarn install
+
+      - name: Get Snyk token
+        id: get_snyk_token
+        run: |
+          if [ "${{ inputs.snyk-org }}" == "tribe-it-development" ]; then
+            echo "snyk-token=${{ secrets.BFI_SNYK_TOKEN }}" >> $GITHUB_ENV
+          else
+            echo "snyk-token=${{ secrets.SNYK_TOKEN }}" >> $GITHUB_ENV
+          fi
+
+      - name: SNYK Vulnerability Analysis
+        uses: bfi-finance/snyk-scan@master
+        with:
+          image_tag: node-20
+          snyk_org: ${{ inputs.snyk-org }}
+          snyk_token: ${{ env.snyk-token }}
+          snyk_repo: ${{ inputs.repository-name }}
+          snyk_command: test
+          args: >
+            --severity-threshold=high  --policy-path=.snyk  --detection-depth=8  --print-deps
+
+      - name: SNYK Vulnerability Analysis
+        uses: bfi-finance/snyk-scan@master
+        with:
+          image_tag: node-20
+          snyk_org: ${{ inputs.snyk-org }}
+          snyk_token: ${{ env.snyk-token }}
+          snyk_repo: ${{ inputs.repository-name }}
+          snyk_command: monitor
+          args: >
+            --severity-threshold=high 
+            --policy-path=.snyk 
+            --detection-depth=8 
+            --print-deps
+
+      - name: SNYK Vulnerability Analysis
+        uses: bfi-finance/snyk-scan@master
+        with:
+          image_tag: node-20
+          snyk_org: ${{ inputs.snyk-org }}
+          snyk_token: ${{ env.snyk-token }}
+          snyk_repo: ${{ inputs.repository-name }}
+          snyk_command: monitor
+          args: >
+            --severity-threshold=high 
+            --policy-path=.snyk 
+            --detection-depth=8 
+            --print-deps
+
+  static-analysis:
+    if: ${{ inputs.environment-name == 'dev' || inputs.environment-name == 'sit' }}
+    name: Static Analysis - SonarQube
+    runs-on: ${{ inputs.runner }}
+    needs: [lint-code]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up environment variables
+        run: |
+          echo "GH_PACKAGE_READ_TOKEN=${{ secrets.GH_PAT }}" >> .env.yarn
+
+      - name: Set up NodeJS
+        uses: actions/setup-node@v2
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Test and coverage
+        continue-on-error: true
+        run: |
+          make unit-test-and-report
+          sed -i "s,/home/runner/work/${{ env.SERVICE_NAME }}/${{ env.SERVICE_NAME }}/client/src,src,g" ./coverage/lcov.info
+
+      - name: Upload coverage to Codacy
+        if: ${{ inputs.scanning-tool == 'codacy' }}
+        uses: codacy/codacy-coverage-reporter-action@v1.3.0
+        with:
+          project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          coverage-reports: coverage/lcov.info
+
+      - name: Download sonar-scanner
+        if: ${{ inputs.scanning-tool == 'sonarqube' }}
+        run: |
+          curl --create-dirs -sSLo $HOME/.sonar/sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.1.0.4477-linux-x64.zip
+          unzip $HOME/.sonar/sonar-scanner.zip -d $HOME/.sonar/
+
+      - name: Verify with SonarQube
+        if: ${{ inputs.scanning-tool == 'sonarqube' }}
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
+        run: |
+          $HOME/.sonar/sonar-scanner-6.1.0.4477-linux-x64/bin/sonar-scanner \
+          -Dsonar.language=ts \
+          -Dsonar.sources=src \
+          -Dsonar.tests=src \
+          -Dsonar.test.inclusions=**/__test__/**,**/__tests__/**,**/__tests_vitest__/** \
+          -Dsonar.exclusions=**/__test__/**,**/node_modules/**/*,src/constants/**,src/assets/**,src/mocks/**,constant.ts,constants.ts,contants.ts,${{ inputs.sonar-exclusions }} \
+          -Dsonar.coverage.exclusions=src/logger/*,**/__test__/**,**/__tests__/**,**/__tests_vitest__/**,src/constants/**,src/assets/**,src/mocks/**,constant.ts,constants.ts,contants.ts,src/setupTests.ts,src/setupTestsVitest.ts,src/routing/routes/**,src/core-ui/index.ts,src/httpService/**,src/pages/**/index.tsx,,${{ inputs.sonar-coverage-exclusions }} \
+          -Dsonar.cpd.exclusions=**/__test__/**,**/__tests__/**,**/__tests_vitest__/**,**/constants/**,src/assets/**,src/mocks/**,constant.ts,src/setupTests.ts,src/setupTestsVitest.ts,src/routing/routes/**,src/core-ui/index.ts,src/pages/**/index.tsx \
+          -Dsonar.sourceEncoding=UTF-8 \
+          -Dsonar.projectKey=${{ inputs.repository-name }} \
+          -Dsonar.javascript.lcov.reportPaths=./coverage/lcov.info
+
+  build-code:
+    if: ${{ always() && !failure() && !cancelled() && inputs.environment-name != 'uat' && inputs.environment-name != 'uat-sharia' }}
+    needs: [dependency-cache, lint-code, security-analysis, static-analysis]
+    name: Compile and Deploy Bundled JS ${{ inputs.environment-name }} - Yarn
+    runs-on: ${{ inputs.runner }}
+    environment: ${{ inputs.environment-name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up environment variables
+        run: |
+          echo "GH_PACKAGE_READ_TOKEN=${{ secrets.GH_PAT }}" >> .env.yarn
+
+      - name: Set up NodeJS
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Build Package
+        env:
+          CI: ""
+        run: |
+          make build-${{ inputs.environment-name }}
+
+      - name: Setup Tags
+        run: |
+          if [ "${{ inputs.environment-name }}" == "dev" ]; then
+            echo "GIT_TAG=$(echo $GITHUB_SHA | cut -c 1-7)" >> $GITHUB_ENV
+          else
+            echo "GIT_TAG=$([ -z '${{ env.GITHUB_REF_NAME }}' ] && git describe --tags --abbrev=0 || echo '${{ env.GITHUB_REF_NAME }}' )" >> $GITHUB_ENV
+          fi
+
+      - name: Binding Environment (Image Variables)
+        run: |
+          echo "IMAGE_TAG=${{ secrets.GCP_DOCKER_REGION }}/${{ secrets.DEVSECOPS_PROJECT }}/${{ inputs.artifact-path }}:${{ env.GIT_TAG }}" >> $GITHUB_ENV
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Auth google to docker
+        run: gcloud auth configure-docker ${{ secrets.BRAVO_GCP_DOCKER_REGION }} -q
+
+      - name: Build Docker image
+        run: docker build --file Dockerfile -t ${{ env.IMAGE_TAG }} .
+
+      - name: Scan Docker Image for Secrets
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/trufflesecurity/trufflehog:latest \
+            docker --image ${{ env.IMAGE_TAG }} \
+            --results=verified \
+            --fail
+
+      - name: Debug, show current dir and files
+        run: pwd && ls
+
+      - name: Push image to GAR (SHA)
+        run: docker push ${{ env.IMAGE_TAG }}
+
+  update-deployment:
+    if: ${{ always() && !failure() && !cancelled() }}
+    needs: [build-code]
+    name: Deploy Image (${{ inputs.environment-name }}) - Helm Update (${{ inputs.deployment-target }})
+    runs-on: ${{ github.event.repository.name }}-runner
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bfi-finance/${{ inputs.deployment-target }}
+          token: ${{ secrets.GH_PAT }}
+          path: ${{ inputs.deployment-target }}
+          fetch-depth: 1
+
+      - name: Setup Tags
+        run: |
+          if [ "${{ inputs.environment-name }}" == "dev" ] || [ "${{ inputs.environment-name }}" == "digital-dev" ]; then
+            echo "GIT_TAG=$(echo $GITHUB_SHA | cut -c 1-7)" >> $GITHUB_ENV
+          elif [ "${{ inputs.environment-name }}" == "uat" ] || [ "${{ inputs.environment-name }}" == "uat-sharia" ]; then
+            echo "GIT_TAG=$([ -z '${{ inputs.tag }}' ] && git describe --tags --abbrev=0 || echo '${{ inputs.tag }}' )" >> $GITHUB_ENV
+          else
+            echo "GIT_TAG=$([ -z '${{ env.GITHUB_REF_NAME }}' ] && git describe --tags --abbrev=0 || echo '${{ env.GITHUB_REF_NAME }}' )" >> $GITHUB_ENV
+          fi
+          echo "${GIT_TAG}"
+
+      - name: Update Image Version in the related HelmChart values.yaml
+        uses: fjogeleit/yaml-update-action@v0.7.0
+        with:
+          valueFile: ${{ inputs.service }}/values-${{ inputs.environment-name }}.yaml
+          propertyPath: "*.image.tag"
+          value: ${{ env.GIT_TAG }}
+          repository: bfi-finance/${{ inputs.deployment-target }}
+          message: "chore(deploy): [${{ inputs.environment-name }}] Update service (${{ inputs.service }}) image version to (${{ env.GIT_TAG }})"
+          createPR: false
+          branch: master
+          token: ${{ secrets.GH_PAT }}
+          workDir: ${{ inputs.deployment-target }}

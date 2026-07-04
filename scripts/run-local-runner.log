@@ -1580,3 +1580,1443 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\per
 Windows PowerShell transcript end
 End time: 20260626030449
 **********************
+**********************
+PowerShell transcript start
+Start time: 20260626113047
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bfi-rms-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bfi-rms-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-rms-service
+Service Name : bfi-rms-service
+Language     : go
+Scan/Run ID  : scan-20260626-113047
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-113047
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 3 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-113047
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-113047\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-113047\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-113047\payload.json -ContentType 'application/json'
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626113304
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626113305
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-audit-trail-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-audit-trail-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-audit-trail-service
+Service Name : bravo-audit-trail-service
+Language     : go
+Scan/Run ID  : scan-20260626-113305
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-113305
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-113305
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-113305\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-113305\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-113305\payload.json -ContentType 'application/json'
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626113433
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626113433
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-customer-bff-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-customer-bff-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-customer-bff-service
+Service Name : bravo-customer-bff-service
+Language     : go
+Scan/Run ID  : scan-20260626-113433
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-113433
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-113433
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-113433\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-113433\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-113433\payload.json -ContentType 'application/json'
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626113757
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626113757
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-product-pricing-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-product-pricing-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-product-pricing-service
+Service Name : bravo-product-pricing-service
+Language     : go
+Scan/Run ID  : scan-20260626-113757
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-113757
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Building temporary Docker image for container scan...
+
+WARNING:     Failed to build temporary Docker image. Skipping Snyk Container scan.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 3 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-113757
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-113757\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-113757\payload.json
+
+To send this payload to your local vulnerability prediction service:
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-113757\payload.json -ContentType 'application/json'
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626113929
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626143624
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bfi-rms-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bfi-rms-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-rms-service
+Service Name : bfi-rms-service
+Language     : go
+Scan/Run ID  : scan-20260626-143624
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-143624
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 3 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-143624
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-143624\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-143624\payload.json
+
+Sending payload to local vulnerability prediction service...
+PS>TerminatingError(Invoke-RestMethod): "No connection could be made because the target machine actively refused it."
+WARNING: Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start).
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626143830
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626143830
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-audit-trail-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-audit-trail-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-audit-trail-service
+Service Name : bravo-audit-trail-service
+Language     : go
+Scan/Run ID  : scan-20260626-143830
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-143830
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-143830
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-143830\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-143830\payload.json
+
+Sending payload to local vulnerability prediction service...
+PS>TerminatingError(Invoke-RestMethod): "No connection could be made because the target machine actively refused it."
+WARNING: Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start).
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626143943
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626143943
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-customer-bff-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-customer-bff-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-customer-bff-service
+Service Name : bravo-customer-bff-service
+Language     : go
+Scan/Run ID  : scan-20260626-143943
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-143943
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-143943
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-143943\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-143943\payload.json
+
+Sending payload to local vulnerability prediction service...
+PS>TerminatingError(Invoke-RestMethod): "No connection could be made because the target machine actively refused it."
+WARNING: Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start).
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626144212
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626144212
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-product-pricing-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-product-pricing-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-product-pricing-service
+Service Name : bravo-product-pricing-service
+Language     : go
+Scan/Run ID  : scan-20260626-144212
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-144212
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 3 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-144212
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-144212\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-144212\payload.json
+
+Sending payload to local vulnerability prediction service...
+PS>TerminatingError(Invoke-RestMethod): "No connection could be made because the target machine actively refused it."
+WARNING: Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start).
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626144331
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626145229
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bfi-rms-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bfi-rms-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-rms-service
+Service Name : bfi-rms-service
+Language     : go
+Scan/Run ID  : scan-20260626-145229
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-145229
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 3 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-145229
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-145229\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-rms-service\scan-20260626-145229\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626145351
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626145351
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-audit-trail-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-audit-trail-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-audit-trail-service
+Service Name : bravo-audit-trail-service
+Language     : go
+Scan/Run ID  : scan-20260626-145351
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-145351
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-145351
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-145351\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-audit-trail-service\scan-20260626-145351\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626145458
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626145458
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-customer-bff-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-customer-bff-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-customer-bff-service
+Service Name : bravo-customer-bff-service
+Language     : go
+Scan/Run ID  : scan-20260626-145458
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-145458
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-145458
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-145458\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-customer-bff-service\scan-20260626-145458\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626145711
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626145711
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\go\bravo-product-pricing-service
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\go\bravo-product-pricing-service
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bravo-product-pricing-service
+Service Name : bravo-product-pricing-service
+Language     : go
+Scan/Run ID  : scan-20260626-145711
+Report Dir   : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-145711
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 3 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-145711
+Combined vulnerability : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-145711\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bravo-product-pricing-service\scan-20260626-145711\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626145820
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626145930
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-agency-ui
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-agency-ui
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-agency-ui
+Service Name : bfi-agency-ui
+Language     : js
+Scan/Run ID  : scan-20260626-145930
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-agency-ui\scan-20260626-145930
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-agency-ui\scan-20260626-145930
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-agency-ui\scan-20260626-145930\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-agency-ui\scan-20260626-145930\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626150159
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626150159
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-digital-web-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-digital-web-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-digital-web-api
+Service Name : bfi-digital-web-api
+Language     : js
+Scan/Run ID  : scan-20260626-150159
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-digital-web-api\scan-20260626-150159
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+Error: digital-web-api/charts/microservices-http/templates/deployment.yaml:180:57
+  executing "digital-web-api/charts/microservices-http/templates/deployment.yaml" at <"resources">:
+    wrong type for value; expected map[string]interface {}; got string
+
+Use --debug flag to render out invalid YAML
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:171:21
+Line |
+ 171 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Failed to render Helm templates.
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:171:21
+Line |
+ 171 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Failed to render Helm templates.
+
+**********************
+PowerShell transcript end
+End time: 20260626150621
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626152024
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-digital-web-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-digital-web-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-digital-web-api
+Service Name : bfi-digital-web-api
+Language     : js
+Scan/Run ID  : scan-20260626-152024
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-digital-web-api\scan-20260626-152024
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+2026-06-26 08:23:58,357 [MainThread  ] [WARNI]  Failed processing helm chart digital-web-api at dir: /apps/helm. Working dir: /tmp/tmprd205_u1. Failure details: Error: template: digital-web-api/charts/microservices-http/templates/deployment.yaml:180:57: executing "digital-web-api/charts/microservices-http/templates/deployment.yaml" at <"resources">: wrong type for value; expected map[string]interface {}; got string
+
+Use --debug flag to render out invalid YAML
+
+    Mapping Checkov report to standard schema...
+Write-Error:     Failed mapping Checkov report.
+Write-Error:     Failed mapping Checkov report.
+**********************
+PowerShell transcript end
+End time: 20260626152359
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626152734
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-digital-web-api
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-digital-web-api
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-digital-web-api
+Service Name : bfi-digital-web-api
+Language     : js
+Scan/Run ID  : scan-20260626-152734
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-digital-web-api\scan-20260626-152734
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+2026-06-26 08:31:19,652 [MainThread  ] [WARNI]  Failed processing helm chart digital-web-api at dir: /apps/helm. Working dir: /tmp/tmpshniaxko. Failure details: Error: template: digital-web-api/charts/microservices-http/templates/deployment.yaml:180:57: executing "digital-web-api/charts/microservices-http/templates/deployment.yaml" at <"resources">: wrong type for value; expected map[string]interface {}; got string
+
+Use --debug flag to render out invalid YAML
+
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-digital-web-api\scan-20260626-152734
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-digital-web-api\scan-20260626-152734\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-digital-web-api\scan-20260626-152734\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626153121
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626153428
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-finance-ui-sba
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-finance-ui-sba
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-finance-ui-sba
+Service Name : bfi-finance-ui-sba
+Language     : js
+Scan/Run ID  : scan-20260626-153428
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-finance-ui-sba\scan-20260626-153428
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+Error: ms-scorebranch-ui-chart/templates/deployment.yaml:79:29
+  executing "ms-scorebranch-ui-chart/templates/deployment.yaml" at <include "scorebranch.serviceAccountName" .>:
+    error calling include:
+ms-scorebranch-ui-chart/templates/_helpers.tpl:57:14
+  executing "scorebranch.serviceAccountName" at <.Values.serviceAccount.create>:
+    nil pointer evaluating interface {}.create
+
+Use --debug flag to render out invalid YAML
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:171:21
+Line |
+ 171 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Failed to render Helm templates.
+Write-Error: D:\personal\code\asva-project\scripts\run-all-local.ps1:171:21
+Line |
+ 171 |  …             & $ScanScript -RepoPath $repo.FullName -ServiceName $repo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |     Failed to render Helm templates.
+
+**********************
+PowerShell transcript end
+End time: 20260626153712
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626155740
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-finance-ui-sba
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-finance-ui-sba
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-finance-ui-sba
+Service Name : bfi-finance-ui-sba
+Language     : js
+Scan/Run ID  : scan-20260626-155740
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-finance-ui-sba\scan-20260626-155740
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-finance-ui-sba\scan-20260626-155740
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-finance-ui-sba\scan-20260626-155740\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-finance-ui-sba\scan-20260626-155740\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626155939
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626155939
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-operation-ui
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-operation-ui
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-operation-ui
+Service Name : bfi-operation-ui
+Language     : js
+Scan/Run ID  : scan-20260626-155939
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-operation-ui\scan-20260626-155939
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-operation-ui\scan-20260626-155939
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-operation-ui\scan-20260626-155939\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-operation-ui\scan-20260626-155939\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626160400
+**********************
+**********************
+PowerShell transcript start
+Start time: 20260626160400
+Username: SL3\pandu
+RunAs User: SL3\pandu
+Configuration Name: 
+Machine: SL3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\pwsh.dll -noexit -command try { . "c:\Users\pandu\AppData\Local\Programs\Antigravity IDE\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 24184
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is D:\personal\code\asva-project\scripts\run-local-runner.log
+=========================================================================
+                  ASVA LOCAL SECURITY RUNNER
+=========================================================================
+Target Repo  : D:\personal\code\asva-project\data\apps-repo\node\bfi-treasury-web-ui
+Apps Dir     : D:\personal\code\asva-project\data\apps-repo\node\bfi-treasury-web-ui
+Helm Dir     : D:\personal\code\asva-project\data\helm-repo\bfi-treasury-web-ui
+Service Name : bfi-treasury-web-ui
+Language     : js
+Scan/Run ID  : scan-20260626-160400
+Report Dir   : D:\personal\code\asva-project\data\report\bfi-treasury-web-ui\scan-20260626-160400
+=========================================================================
+
+>>> [1/4] Running SonarQube Scan...
+    Sonar-scanner not found on host. Running inside SonarScanner Docker container...
+
+    Downloading SonarQube Issues/Hotspots report...
+
+>>> [2/4] Running Snyk Scans...
+    Running Snyk Code test...
+
+    Mapping Snyk Code report to standard schema...
+    Skipping Snyk Container scan to ensure build-free pipeline.
+
+>>> [3/4] Running Trivy Scan...
+    Updating Helm dependencies...
+    Rendering Helm chart templates...
+    Running Trivy config scan locally on host...
+    Mapping Trivy report to standard schema...
+
+>>> [4/4] Running Checkov Scan...
+    Checkov not found on host. Running inside Checkov Docker container...
+    Mapping Checkov report to standard schema...
+
+>>> Finalizing scan reports...
+Combining 4 mapped vulnerability reports...
+
+
+
+=========================================================================
+                          SCAN COMPLETED
+=========================================================================
+Reports directory      : D:\personal\code\asva-project\data\report\bfi-treasury-web-ui\scan-20260626-160400
+Combined vulnerability : D:\personal\code\asva-project\data\report\bfi-treasury-web-ui\scan-20260626-160400\combined_vulnerabilities.json
+Prediction payload     : D:\personal\code\asva-project\data\report\bfi-treasury-web-ui\scan-20260626-160400\payload.json
+
+Sending payload to local vulnerability prediction service...
+Vulnerability prediction decision: Hold
+PDF report generated successfully.
+=========================================================================
+**********************
+PowerShell transcript end
+End time: 20260626160944
+**********************

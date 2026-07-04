@@ -70,6 +70,38 @@ run_pipeline() {
     echo ""
 
     # -------------------------------------------------------------------------
+    # Step 1.5: Start Prediction & Report Service
+    # -------------------------------------------------------------------------
+    echo ">>> [1.5/2] Checking Prediction & Report Service..."
+    SERVICE_READY=false
+    if curl -s -f http://localhost:8080/health &>/dev/null; then
+        echo "Prediction Service is already running on http://localhost:8080"
+        SERVICE_READY=true
+    fi
+
+    if [ "$SERVICE_READY" = false ]; then
+        echo "Prediction Service is not running. Starting it in the background..."
+        (cd "$WORKSPACE_DIR" && npm start) >/dev/null 2>&1 &
+        
+        echo -n "Waiting for Prediction Service to start up (up to 30 seconds)"
+        for i in {1..6}; do
+            sleep 5
+            if curl -s -f http://localhost:8080/health &>/dev/null; then
+                SERVICE_READY=true
+                break
+            fi
+            echo -n "."
+        done
+        echo ""
+        if [ "$SERVICE_READY" = true ]; then
+            echo "Prediction Service is ready at http://localhost:8080"
+        else
+            echo "Warning: Prediction Service failed to start on port 8080. Scans will continue, but PDF reports won't be generated automatically." >&2
+        fi
+    fi
+    echo ""
+
+    # -------------------------------------------------------------------------
     # Step 2: Run Local Scans on Cloned Repositories
     # -------------------------------------------------------------------------
     echo ">>> [2/2] Running Security Scans..."

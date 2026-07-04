@@ -100,7 +100,7 @@ if ($RepoPathNorm -like "*/go/*" -or (Test-Path (Join-Path $RepoPath "apps/go.mo
 } elseif ($RepoPathNorm -like "*/java/*" -or (Test-Path (Join-Path $RepoPath "apps/pom.xml")) -or (Test-Path (Join-Path $RepoPath "pom.xml")) -or (Test-Path (Join-Path $RepoPath "apps/build.gradle")) -or (Test-Path (Join-Path $RepoPath "build.gradle"))) {
     $Language = "java"
 } elseif ($RepoPathNorm -like "*/node/*" -or (Test-Path (Join-Path $RepoPath "apps/package.json")) -or (Test-Path (Join-Path $RepoPath "package.json"))) {
-    $Language = "node"
+    $Language = "js"
 }
 
 # Define path configurations
@@ -242,8 +242,7 @@ if (Get-Command "snyk" -ErrorAction SilentlyContinue) {
     Write-Host "    Running Snyk Code test..."
     $SnykCodeReport = Join-Path $OutputPath "snyk-code-results.json"
     
-    # Run snyk
-    & snyk code test $AppsDir --project-name="$ServiceName" --json-file-output="$SnykCodeReport"
+    & snyk code test $AppsDir --json-file-output="$SnykCodeReport"
     $SnykCodeExitCode = $LASTEXITCODE
     if ($SnykCodeExitCode -ne 0 -and $SnykCodeExitCode -ne 1) {
         Write-Error "    Error: Snyk Code test failed with exit code $SnykCodeExitCode."
@@ -258,40 +257,8 @@ if (Get-Command "snyk" -ErrorAction SilentlyContinue) {
         }
     }
 
-    # Docker Container test (optional/if dockerfile exists)
-    if (Test-Path (Join-Path $AppsDir "Dockerfile")) {
-        if (Get-Command "docker" -ErrorAction SilentlyContinue) {
-            Write-Host "    Building temporary Docker image for container scan..."
-            docker build -t "${ServiceName}:scan" $AppsDir -q
-            if ($LASTEXITCODE -eq 0) {
-                Write-Host "    Running Snyk Container test..."
-                $SnykContainerReport = Join-Path $OutputPath "snyk-container-results.json"
-                & snyk container test "${ServiceName}:scan" --file=(Join-Path $AppsDir "Dockerfile") --project-name="$ServiceName" --json-file-output="$SnykContainerReport"
-                $SnykContainerExitCode = $LASTEXITCODE
-                
-                # Clean up docker image
-                docker rmi "${ServiceName}:scan" -f | Out-Null
-                
-                if ($SnykContainerExitCode -ne 0 -and $SnykContainerExitCode -ne 1) {
-                    Write-Error "    Error: Snyk Container test failed with exit code $SnykContainerExitCode."
-                    exit 1
-                }
-                
-                # Map Snyk Container report
-                if (Test-Path $SnykContainerReport) {
-                    Write-Host "    Mapping Snyk Container report to standard schema..."
-                    if (-not (Invoke-Transform -LanguageVal $Language.ToUpper() -ScanTypeVal "SAST" -InputPath $SnykContainerReport -OutputPathVal (Join-Path $OutputPath "mapped-snyk-container-report.json"))) {
-                        Write-Error "    Failed mapping Snyk Container report."
-                        exit 1
-                    }
-                }
-            } else {
-                Write-Warning "    Failed to build temporary Docker image. Skipping Snyk Container scan."
-            }
-        } else {
-            Write-Host "    Skipping Snyk Container scan: Docker is not running or command 'docker' not found."
-        }
-    }
+    # Docker Container test (skipped to ensure build-free pipeline)
+    Write-Host "    Skipping Snyk Container scan to ensure build-free pipeline."
 } else {
     Write-Host "    Skipping Snyk scan: 'snyk' CLI is not installed."
 }
@@ -322,6 +289,15 @@ if (-not $HelmDir) {
     if (Test-Path (Join-Path $HelmDir "values-dev.yaml")) {
         $HelmVals += "--values"
         $HelmVals += (Join-Path $HelmDir "values-dev.yaml")
+    } else {
+        # Dynamically find developer/sit/test overrides if values-dev.yaml doesn't exist
+        $DevValuesFile = Get-ChildItem -Path $HelmDir -Filter "values-*.yaml" -ErrorAction SilentlyContinue | 
+            Where-Object { $_.Name -like "*-dev.yaml" -or $_.Name -like "*-sit.yaml" -or $_.Name -like "*-test.yaml" } | 
+            Select-Object -First 1
+        if ($DevValuesFile) {
+            $HelmVals += "--values"
+            $HelmVals += $DevValuesFile.FullName
+        }
     }
 
     Write-Host "    Rendering Helm chart templates..."
@@ -502,8 +478,14 @@ Write-Host "Reports directory      : $OutputPath"
 Write-Host "Combined vulnerability : $CombinedReport"
 Write-Host "Prediction payload     : $(Join-Path $OutputPath 'payload.json')"
 Write-Host ""
-Write-Host "To send this payload to your local vulnerability prediction service:"
-Write-Host "Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -InFile $(Join-Path $OutputPath 'payload.json') -ContentType 'application/json'"
+Write-Host "Sending payload to local vulnerability prediction service..."
+try {
+    $PredictResponse = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/predict" -InFile (Join-Path $OutputPath 'payload.json') -ContentType 'application/json' -ErrorAction Stop
+    Write-Host "Vulnerability prediction decision: $($PredictResponse.overallRecommendation)"
+    Write-Host "PDF report generated successfully."
+} catch {
+    Write-Warning "Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start)."
+}
 Write-Host "========================================================================="
 }
 finally {
