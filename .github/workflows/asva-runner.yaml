@@ -7,7 +7,7 @@ on:
         description: "Path to the target application directory"
         required: false
         type: string
-        default: "./target-apps"
+        default: "."
       language:
         description: "The primary programming language of the repository"
         required: true
@@ -29,7 +29,7 @@ on:
       directory-path:
         description: "Path to the target application directory"
         required: false
-        default: "./target-apps"
+        default: "."
       language:
         description: "The primary programming language of the repository"
         required: true
@@ -61,7 +61,7 @@ jobs:
 
       - name: Enter target
         run: |
-          cd ${{ inputs.directory-path }}/apps
+          cd ${{ inputs.directory-path }}
           ls && pwd
 
       - name: Set up JDK 17
@@ -107,7 +107,7 @@ jobs:
 
       - name: Verify with SonarQube (Java)
         if: ${{ inputs.language == 'JAVA' }}
-        working-directory: ${{ inputs.directory-path }}/apps
+        working-directory: ${{ inputs.directory-path }}
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
@@ -127,7 +127,7 @@ jobs:
 
       - name: Verify with SonarQube (Node/Go)
         if: ${{ inputs.language == 'NODEJS' || inputs.language == 'GO' }}
-        working-directory: ${{ inputs.directory-path }}/apps
+        working-directory: ${{ inputs.directory-path }}
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONARQUBE_URL }}
@@ -201,7 +201,7 @@ jobs:
 
       - name: Enter target
         run: |
-          cd ${{ inputs.directory-path }}/apps
+          cd ${{ inputs.directory-path }}
           ls && pwd
 
       - name: Set up Cloud SDK
@@ -212,24 +212,24 @@ jobs:
 
       - name: Build and analyze (Java)
         if: ${{ inputs.language == 'JAVA' }}
-        working-directory: ${{ inputs.directory-path }}/apps
+        working-directory: ${{ inputs.directory-path }}
         run: |
           make compile
 
       - name: Build (Go)
         if: ${{ inputs.language == 'GO' }}
-        working-directory: ${{ inputs.directory-path }}/apps
+        working-directory: ${{ inputs.directory-path }}
         run: |
           go mod vendor
 
       - name: Build (NodeJS)
         if: ${{ inputs.language == 'NODEJS' }}
-        working-directory: ${{ inputs.directory-path }}/apps
+        working-directory: ${{ inputs.directory-path }}
         run: |
           yarn install
 
       - name: Build Docker image for scanning
-        run: docker build -t myapp:latest ${{ inputs.directory-path }}/apps
+        run: docker build -t myapp:latest ${{ inputs.directory-path }}
 
       - name: Set up Snyk CLI
         uses: snyk/actions/setup@master
@@ -241,13 +241,13 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          snyk code test ${{ inputs.directory-path }}/apps \
+          snyk code test ${{ inputs.directory-path }} \
             --project-name=${{ env.SERVICE_NAME }} \
             --json-file-output=snyk-code-results.json \
             --report || true
 
           snyk container test myapp:latest \
-            --file=${{ inputs.directory-path }}/apps/Dockerfile \
+            --file=${{ inputs.directory-path }}/Dockerfile \
             --project-name=${{ env.SERVICE_NAME }} \
             --json-file-output=snyk-container-results.json \
             --report || true
@@ -339,7 +339,7 @@ jobs:
 
       - name: Run Vulnerability Report Transform
         id: mapper
-        uses: ./.github/actions/vulnerability-report-transform
+        uses: bfi-finance/bfi-base-template/.github/actions/vulnerability-report-transform@master
         with:
           language: "${{ inputs.language }}"
           scan_type: "IAC"
