@@ -1,237 +1,135 @@
-# Vulnerability Prediction & Report Service
+# ASVA: Intelligent Vulnerability Prediction & Report Service
 
-This is a Node.js service that provides a complete workflow for vulnerability management:
+ASVA (Advanced Security Vulnerability Assessor) is a full-suite intelligent DevSecOps platform spanning local development, CI/CD pipelines, Machine Learning decision making, and Reporting. 
 
-1.  **Predict**: Uses a machine learning model to predict decisions (`Hold` / `Ignore`) and triggers a background PDF report upload to GCS.
-2.  **Download**: Provides an endpoint to download the generated PDF report from GCS.
-3.  **Store**: (Optional) Stores the final decisions in a PostgreSQL database for future training.
+It acts as an automated security engineer, evaluating scan results from industry-standard tools (SonarQube, Snyk, Trivy, Checkov), running them through trained machine learning models, and automatically deciding whether an application is safe to `Deploy` or must be put on `Hold`.
+
+## Core Capabilities
+
+### 🧠 Machine Learning Engine
+ASVA leverages advanced Machine Learning algorithms (Random Forest and ID3 decision trees) to evaluate SAST (Static Application Security Testing) and IAC (Infrastructure as Code) scan results. By analyzing the severity, scan type, and programming language of vulnerabilities, the engine automatically predicts a deployment decision without requiring manual security reviews.
+
+### 📄 Automated PDF Reports
+For every scan processed, ASVA automatically renders a beautifully styled PDF report complete with:
+- Summary metrics and pie-chart breakdowns of vulnerabilities.
+- A prioritized list of every vulnerability discovered.
+- The overall deployment recommendation.
+Reports are instantly cached on the server and permanently backed up to Google Cloud Storage (GCS).
+
+### 🗄️ Historical Database & Auto-Retraining
+Every prediction and human-override is permanently persisted to a PostgreSQL database (`/vulnerability`). The ML models can be hot-swapped and retrained on-the-fly (`/retrain`) using this historical data without needing to restart the server! As developers override or confirm decisions, the engine gets smarter.
+
+### 💻 Local Developer Runners (`scripts/`)
+Developers don't have to wait for CI/CD to get security feedback! ASVA provides powerful local execution scripts (`scripts/local-runner.ps1`) that:
+- Automatically detect the project language (Go, Java, Node.js).
+- Spin up SonarQube, Snyk, Trivy, and Checkov locally via Docker.
+- Normalize all outputs into a universal ASVA JSON schema.
+- Ping the local ASVA API to generate predictions entirely offline.
+
+### ⚙️ Reusable GitHub Actions Pipelines
+The repository serves as a centralized DevSecOps hub. It provides a highly configurable reusable workflow (`.github/workflows/asva-runner.yaml`) that can be called by any microservice pipeline in the organization. It dynamically resolves the caller's repository, checks out their Helm charts, runs the security scans, pushes the data to the API, saves the results to the database, and attaches the PDF report directly to the GitHub Actions run artifact!
+
+---
+
+## API Endpoints Reference
+
+- **`GET /health`**
+  Returns the health status of the API and its internal components.
+  
+- **`POST /predict`**
+  The core ML prediction engine. Accepts a JSON payload of normalized vulnerability findings and returns detailed decisions and an overall `Deploy`/`Hold` recommendation.
+
+- **`POST /report`**
+  Instantly streams the dynamically generated PDF report for a given `scanId` and `repositoryName`. Falls back to Google Cloud Storage if the file is not found locally.
+
+- **`POST /vulnerability`**
+  Inserts scan results and human-overrides into the PostgreSQL database to permanently record the pipeline outcome.
+
+- **`GET /retrain`**
+  Initiates a hot-retraining cycle of the Machine Learning models using the latest data inside the database.
+
+- **`POST /compare`**
+  Compares two different scans to highlight new vulnerabilities introduced or resolved between pipeline runs.
 
 ---
 
 ## Project Structure
 
+```text
+asva-project/
+|
++---routes/
+|       health.js           # API health checks
+|       predict.js          # ML prediction logic & PDF background jobs
+|       report.js           # PDF report downloading/streaming
+|       retrain.js          # Hot ML model retraining
+|       compare.js          # Scan comparison logic
+|       vulnerability.js    # PostgreSQL database insertions
+|       
++---utils/
+|       db.js               # PostgreSQL connection & queries
+|       gcs.js              # Google Cloud Storage uploads & downloads
+|       ml.js               # Machine Learning (Random Forest & ID3) implementation
+|       pdf.js              # Dynamic PDF rendering with jsPDF
+|       
++---scripts/
+|       local-runner.ps1    # Local developer PowerShell scanning script
+|       local-runner.sh     # Local developer Bash scanning script
+|       clone-repos.ps1     # Utilities for bulk operations
+|       
++---.github/
+|       workflows/asva-runner.yaml # Centralized reusable CI/CD pipeline
+|       actions/vulnerability-report-transform/ # Normalizes raw scanner JSONs
+|       
+|   config.js               # Environment variables and configuration
+|   models.js               # In-memory Machine Learning state
+|   server.js               # Express API entry point
+|   package.json            # Node.js dependencies
 ```
-project-root/
-│
-├── routes/
-│   ├── health.js
-│   ├── predict.js
-│   ├── report.js         # Now handles PDF downloads
-│   ├── retrain.js
-│   └── vulnerability.js
-│
-├── utils/
-│   ├── db.js
-│   ├── gcs.js          # Handles GCS uploads & downloads
-│   ├── ml.js
-│   └── pdf.js
-│
-├── config.js
-├── models.js
-├── package.json
-├── server.js
-│
-├── dataset.json
-└── logo.png
+
+---
+
+## Local Setup
+
+1. **Install Dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Environment Variables**
+   Create a `.env` file in the root directory:
+   ```env
+   # Server Config
+   PORT=8080
+
+   # Database Config
+   USE_DATABASE=true
+   DB_USER=postgres
+   DB_PASSWORD=yourpassword
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=asva
+
+   # Google Cloud Storage
+   GCS_BUCKET_NAME=your-gcs-bucket
+   GOOGLE_APPLICATION_CREDENTIALS=./gcp-key.json
+   ```
+
+3. **Start the Server**
+   ```bash
+   npm start
+   ```
+
+## Running Local Scans
+
+To scan a local repository using the developer scripts (requires Docker):
+
+```powershell
+# Windows
+.\scripts\local-runner.ps1 -RepoPath "C:\path\to\your\microservice" -ServiceName "my-api"
 ```
-
----
-
-## Setup
-
-1.  **Install Dependencies:**
-    ```bash
-    npm install
-    ```
-    This will install `pg`, `node-cron`, `jspdf`, `jspdf-autotable`, and `@google-cloud/storage`.
-
-2.  **Google Cloud Authentication:**
-    This service requires Google Cloud credentials.
-    1.  Create a Service Account in your GCP project.
-    2.  Give this service account **"Storage Object Creator"** (for `/predict`) and **"Storage Object Viewer"** (for `/report`) roles on your GCS bucket.
-    3.  Download the JSON key file.
-    4.  Set the environment variable:
-        ```bash
-        export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your-keyfile.json"
-        ```
-
----
-
-## Configuration
-
-Service behavior is controlled by environment variables.
-
-### General
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `PORT` | The port for the server to listen on. | `8080` |
-
-### Database (Optional)
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `USE_DATABASE`| Set to `true` to enable database features. | `false` |
-| `DB_USER` | PostgreSQL user. | `undefined` |
-| `DB_HOST` | PostgreSQL host. | `undefined` |
-| `DB_DATABASE` | PostgreSQL database name. | `undefined` |
-| `DB_PASSWORD` | PostgreSQL user password. | `undefined` |
-| `DB_PORT` | PostgreSQL port. | `5432` |
-
-### Google Cloud Storage (Required)
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `GCP_PROJECT_ID` | Your Google Cloud Project ID. | `undefined` |
-| `GCS_BUCKET_NAME`| The name of your GCS bucket. | `undefined` |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Path to your GCP service account key file. | `undefined` |
-
-
----
-
-## Running the Service
 
 ```bash
-# Set credentials
-export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your-keyfile.json"
-export GCP_PROJECT_ID="bfi-devsecops"
-export GCS_BUCKET_NAME="vulnerability-report-logs"
-
-# Set DB (optional)
-export USE_DATABASE=true
-export DB_USER=your_user
-# ... other DB vars
-
-# Run
-node server.js
+# Linux/macOS
+./scripts/local-runner.sh -RepoPath "/path/to/your/microservice" -ServiceName "my-api"
 ```
-
----
-
-## API Endpoints
-
-### 1. `POST /predict`
-
-Predicts decisions and triggers a background PDF report upload.
-* **Note:** `repositoryName` is now a **required** field.
-
-* **Sample `curl`:**
-    ```bash
-    curl -X POST http://localhost:8080/predict \
-         -H "Content-Type: application/json" \
-         -d @- << EOF
-    {
-        "scanId": "scan-abc-123",
-        "algorithm": "rf",
-        "repositoryName": "my-cool-service",
-        "vulnerabilities": [
-            {
-                "language": "JAVA",
-                "scanType": "SAST",
-                "vulnerabilityName": "CSRF protection is disabled",
-                "severity": "HIGH"
-            }
-        ]
-    }
-    EOF
-    ```
-
-* **Success Response (200 OK):**
-    The JSON response is returned immediately. The PDF generation and upload happen in the background.
-    ```json
-    {
-        "scanId": "scan-abc-123",
-        "overallRecommendation": "Hold",
-        "algorithmUsed": "rf",
-        "detailedDecisions": [ ... ]
-    }
-    ```
-
-### 2. `POST /report`
-
-Downloads a previously generated report from Google Cloud Storage.
-
-* **Sample `curl`:**
-    ```bash
-    curl -X POST http://localhost:8080/report \
-         -H "Content-Type: application/json" \
-         -d '{
-             "repositoryName": "my-cool-service",
-             "scanId": "scan-abc-1BETTER"
-           }' \
-         --output report-download.pdf
-    ```
-
-* **Success Response (200 OK):**
-    The service returns the raw PDF file (`Content-Type: application/pdf`).
-
-### 3. `POST /vulnerability`
-
-Stores final decisions in the database.
-
-* **Sample `curl`:**
-    ```bash
-    curl -X POST http://localhost:8080/vulnerability \
-         -H "Content-Type: application/json" \
-         -d @- << EOF
-    {
-        "repositoryName": "my-java-service",
-        "scanId": "scan-abc-123",
-        "overallRecommendation": "Hold",
-        "algorithmUsed": "rf",
-        "detailedDecisions": [
-            {
-                "vulnerability": { "language": "JAVA", ... },
-                "decision": "Hold",
-                "userDecision": ""
-            },
-            {
-                "vulnerability": { "language": "JAVA", ... },
-                "decision": "Ignore",
-                "userDecision": "Ignore"
-            }
-        ]
-    }
-    EOF
-    ```
-* **Success Response (201 Created):**
-    ```json
-    {
-        "message": "Successfully added 2 vulnerabilities.",
-        "record_count": 2
-    }
-    ```
-
-### 4. `GET /health`
-
-Checks the operational status of the service and its models.
-
-* **Sample `curl`:**
-    ```bash
-    curl http://localhost:8080/health
-    ```
-* **Success Response (200 OK):**
-    ```json
-    {
-        "status": "ok",
-        "models_loaded": true,
-        "is_training": false
-    }
-    ```
-
-### 5. `GET /retrain`
-
-Manually triggers the model retraining process (e.g., after new decisions have been saved).
-
-* **Sample `curl`:**
-    ```bash
-    curl http://localhost:8080/retrain
-    ```
-* **Success Response (202 Accepted):**
-    ```json
-    {
-        "message": "Model retraining process has been initiated."
-    }
-    ```
-* **Conflict Response (409 Conflict):**
-    ```json
-    {
-        "message": "Model retraining is already in progress."
-    }

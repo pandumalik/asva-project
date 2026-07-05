@@ -78,6 +78,15 @@ SONAR_TOKEN=sqa_YOUR_SONAR_TOKEN
 
 # Snyk Configuration
 SNYK_TOKEN=snyk_YOUR_SNYK_TOKEN
+
+# Server & Database Config
+PORT=8080
+USE_DATABASE=true
+DB_USER=postgres
+DB_PASSWORD=admin
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=asva
 ```
 
 ---
@@ -174,31 +183,26 @@ npm start
 
 ---
 
-## Step 7: Request Decisions from the Prediction API
+## Step 7: View Predictions and PDF Reports
 
-Once a scan completes, a `payload.json` file is prepared inside the scan's report folder. Post this payload to your local prediction service to obtain recommendations:
+> [!TIP]
+> The `local-runner` scripts will **automatically** send the `payload.json` to your local prediction server (if it's running on port 8080) at the end of the scan! 
 
-**Linux/macOS (Bash - curl):**
+The prediction engine will immediately evaluate the vulnerabilities, print the decision (`Deploy` or `Hold`), and automatically generate a polished PDF report.
+
+You can find all outputs locally in `data/report/{service-name}/{scan-id}/`:
+- `payload.json` - The normalized scan data.
+- `vulnerability-report.pdf` - The generated PDF report with pie charts.
+
+You can also manually interact with the API:
+
+**1. Re-run Prediction:**
 ```bash
-curl -X POST -H "Content-Type: application/json" \
-     -d @data/report/bfi-incentive-api/scan-XXXXXX/payload.json \
-     http://localhost:8080/predict
+curl -X POST -H "Content-Type: application/json" -d @data/report/my-api/scan-123/payload.json http://localhost:8080/predict
 ```
 
-**Windows (PowerShell - Invoke-RestMethod):**
-```powershell
-Invoke-RestMethod -Method Post `
-     -Uri http://localhost:8080/predict `
-     -InFile data\report\bfi-incentive-api\scan-XXXXXX\payload.json `
-     -ContentType 'application/json'
-```
-
-The API will evaluate the scan results and immediately return a recommendation payload, such as:
-```json
-{
-    "scanId": "scan-XXXXXX",
-    "overallRecommendation": "Hold",
-    "algorithmUsed": "rf",
-    "detailedDecisions": [ ... ]
-}
+**2. Save to Database (PostgreSQL):**
+If you want to simulate the CI/CD pipeline logging the results permanently to the database for future retraining (you'll need to save the predict response to a file first):
+```bash
+curl -X POST -H "Content-Type: application/json" -d @predict_response.json http://localhost:8080/vulnerability
 ```
