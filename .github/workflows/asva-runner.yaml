@@ -12,6 +12,18 @@ on:
         description: "The primary programming language of the repository"
         required: true
         type: string
+      service-name:
+        description: "Name of the service/repo"
+        required: true
+        type: string
+      deployment-target:
+        description: "Repo containing the helm charts"
+        required: false
+        type: string
+      service:
+        description: "Path to the helm chart inside the deployment target repo"
+        required: false
+        type: string
   workflow_dispatch:
     inputs:
       directory-path:
@@ -21,8 +33,21 @@ on:
       language:
         description: "The primary programming language of the repository"
         required: true
+        type: string
+      service-name:
+        description: "Name of the service/repo"
+        required: true
+        type: string
+      deployment-target:
+        description: "Repo containing the helm charts"
+        required: false
+        type: string
+      service:
+        description: "Path to the helm chart inside the deployment target repo"
+        required: false
+        type: string
 env:
-  SERVICE_NAME: "testing-incentive-depas"
+  SERVICE_NAME: ${{ inputs.service-name }}
   STORAGE_BUCKET_NAME: "vulnerability-report-logs"
 
 jobs:
@@ -66,13 +91,13 @@ jobs:
         if: ${{ inputs.language == 'GO' }}
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23.8'
+          go-version: "1.23.8"
 
       - name: Set up NodeJS
         if: ${{ inputs.language == 'NODEJS' }}
         uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
@@ -125,7 +150,7 @@ jobs:
 
       - name: Run Vulnerability Report Transform
         id: mapper
-        uses: ./.github/actions/vulnerability-report-transform
+        uses: bfi-finance/bfi-base-template/.github/actions/vulnerability-report-transform@master
         with:
           language: "${{ inputs.language }}"
           scan_type: "SAST"
@@ -166,13 +191,13 @@ jobs:
         if: ${{ inputs.language == 'GO' }}
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23.8'
+          go-version: "1.23.8"
 
       - name: Set up NodeJS
         if: ${{ inputs.language == 'NODEJS' }}
         uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Enter target
         run: |
@@ -229,7 +254,7 @@ jobs:
 
       - name: Run Vulnerability Report Transform (Snyk Code)
         id: mapper
-        uses: ./.github/actions/vulnerability-report-transform
+        uses: bfi-finance/bfi-base-template/.github/actions/vulnerability-report-transform@master
         with:
           language: "${{ inputs.language }}"
           scan_type: "SAST"
@@ -238,7 +263,7 @@ jobs:
 
       - name: Run Vulnerability Report Transform (Snyk Container)
         id: mapper-container
-        uses: ./.github/actions/vulnerability-report-transform
+        uses: bfi-finance/bfi-base-template/.github/actions/vulnerability-report-transform@master
         with:
           language: "${{ inputs.language }}"
           scan_type: "SAST"
@@ -262,29 +287,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout deployment target (Helm charts)
+        if: ${{ inputs.deployment-target != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: bfi-finance/${{ inputs.deployment-target }}
+          token: ${{ secrets.GH_PAT }}
+          path: ${{ inputs.deployment-target }}
+
+      - name: Set Helm Path
+        run: |
+          if [ -n "${{ inputs.deployment-target }}" ]; then
+            echo "HELM_PATH=${{ inputs.deployment-target }}/${{ inputs.service }}" >> $GITHUB_ENV
+          else
+            echo "HELM_PATH=${{ inputs.directory-path }}/helm" >> $GITHUB_ENV
+          fi
+
       - name: Set up Helm
         uses: azure/setup-helm@v4.3.0
         with:
           version: "v3.19.0"
 
       - name: Download Helm chart dependencies
-        working-directory: ${{ inputs.directory-path }}/helm
+        working-directory: ${{ env.HELM_PATH }}
         run: helm dependency update .
-
-      - name: Enter target
-        run: |
-          ls && pwd
-
-      - name: Enter target
-        run: |
-          cd ${{ inputs.directory-path }}/helm/charts
-          ls && pwd
 
       - name: Render Helm chart to a file
         run: |
-          helm template incentive-api-chart ./target-apps/helm \
-            --values ./target-apps/helm/values.yaml \
-            --values ./target-apps/helm/values-dev.yaml \
+          helm template ${{ inputs.service-name }} ${{ env.HELM_PATH }} \
+            --values ${{ env.HELM_PATH }}/values.yaml \
             --set postgresql-crossplane.project="bfiproject" \
             --set postgresql-crossplane.environment="dev" \
             --set redis-crossplane.environment="dev" \
@@ -333,36 +364,43 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout deployment target (Helm charts)
+        if: ${{ inputs.deployment-target != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: bfi-finance/${{ inputs.deployment-target }}
+          token: ${{ secrets.GH_PAT }}
+          path: ${{ inputs.deployment-target }}
+
+      - name: Set Helm Path
+        run: |
+          if [ -n "${{ inputs.deployment-target }}" ]; then
+            echo "HELM_PATH=${{ inputs.deployment-target }}/${{ inputs.service }}" >> $GITHUB_ENV
+          else
+            echo "HELM_PATH=${{ inputs.directory-path }}/helm" >> $GITHUB_ENV
+          fi
+
       - name: Set up Helm
         uses: azure/setup-helm@v4.3.0
         with:
           version: "v3.19.0"
 
       - name: Download Helm chart dependencies
-        working-directory: ${{ inputs.directory-path }}/helm
+        working-directory: ${{ env.HELM_PATH }}
         run: helm dependency update .
-
-      - name: Enter target
-        run: |
-          ls && pwd
-
-      - name: Enter target
-        run: |
-          cd ${{ inputs.directory-path }}/helm/charts
-          ls && pwd
 
       - name: Run Checkov Helm scan
         uses: bridgecrewio/checkov-action@v12
         continue-on-error: true
         with:
-          directory: ./target-apps/helm
+          directory: ${{ env.HELM_PATH }}
           framework: helm
           output_format: json
           output_file_path: ./
 
       - name: Run Vulnerability Report Transform
         id: mapper # This ID is correct
-        uses: ./.github/actions/vulnerability-report-transform
+        uses: bfi-finance/bfi-base-template/.github/actions/vulnerability-report-transform@master
         with:
           language: "${{ inputs.language }}"
           scan_type: "IAC"
@@ -456,5 +494,3 @@ jobs:
           ls -l
           cat ./payload.json
           cat ./combined_vulnerabilities.json
-
-

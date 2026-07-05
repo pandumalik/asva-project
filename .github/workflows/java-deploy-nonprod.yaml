@@ -485,4 +485,7 @@ jobs:
     uses: ./.github/workflows/asva-runner.yaml
     with:
       language: 'JAVA'
+      service-name: ${{ inputs.repository-name }}
+      deployment-target: ${{ inputs.deployment-target }}
+      service: ${{ inputs.service }}
     secrets: inherit
