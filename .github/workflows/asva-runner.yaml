@@ -482,26 +482,22 @@ jobs:
           curl -X POST -H "Content-Type: application/json" \
                -d @payload.json \
                http://devops-deploy-assessment.tools.svc.cluster.local/predict \
+               -o predict_response.json \
                --fail --show-error \
                || echo "Failed to send data to prediction API. Continuing."
 
-      - name: Download PDF Report
+      - name: Save Scan to Database
         continue-on-error: true
         run: |
-          echo '{"repositoryName": "${{ env.SERVICE_NAME }}", "scanId": "${{ github.run_id }}"}' > report_payload.json
-          echo "Downloading PDF report from API..."
-          curl -X POST -H "Content-Type: application/json" \
-               -d @report_payload.json \
-               http://devops-deploy-assessment.tools.svc.cluster.local/report \
-               -o vulnerability-report.pdf \
-               --fail --show-error || echo "Failed to download PDF report"
-
-      - name: Upload PDF Report Artifact
-        uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: vulnerability-report-pdf
-          path: vulnerability-report.pdf
+          if [ -s predict_response.json ]; then
+            echo "Saving vulnerability data to database..."
+            curl -X POST -H "Content-Type: application/json" \
+                 -d @predict_response.json \
+                 http://devops-deploy-assessment.tools.svc.cluster.local/vulnerability \
+                 --fail --show-error || echo "Failed to save to database."
+          else
+            echo "No prediction response found. Skipping database save."
+          fi
 
       - name: Debug
         run: |
