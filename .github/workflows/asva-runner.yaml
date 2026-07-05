@@ -478,16 +478,30 @@ jobs:
              '{scanId: $scanid, algorithm: "rf", repositoryName: $reponame, vulnerabilities: ($vulns_str | fromjson)}' \
              > payload.json
 
-          echo "---- API Payload (/predict) ----"
-          cat payload.json
-          echo "--------------------------------"
-
           echo "Sending data to prediction API..."
           curl -X POST -H "Content-Type: application/json" \
                -d @payload.json \
-               https://depas.sit.bfi.co.id/predict \
+               http://devops-deploy-assessment.tools.svc.cluster.local/predict \
                --fail --show-error \
                || echo "Failed to send data to prediction API. Continuing."
+
+      - name: Download PDF Report
+        continue-on-error: true
+        run: |
+          echo '{"repositoryName": "${{ env.SERVICE_NAME }}", "scanId": "${{ github.run_id }}"}' > report_payload.json
+          echo "Downloading PDF report from API..."
+          curl -X POST -H "Content-Type: application/json" \
+               -d @report_payload.json \
+               http://devops-deploy-assessment.tools.svc.cluster.local/report \
+               -o vulnerability-report.pdf \
+               --fail --show-error || echo "Failed to download PDF report"
+
+      - name: Upload PDF Report Artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: vulnerability-report-pdf
+          path: vulnerability-report.pdf
 
       - name: Debug
         run: |

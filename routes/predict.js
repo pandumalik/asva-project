@@ -17,13 +17,12 @@ async function generateAndUploadReport(reportData, repositoryName) {
 
         // Save PDF locally first
         const localDir = path.join(__dirname, `../data/report/${repositoryName}/${reportData.scanId}`);
-        if (fs.existsSync(localDir)) {
-            const localPath = path.join(localDir, 'vulnerability-report.pdf');
-            fs.writeFileSync(localPath, Buffer.from(pdfBuffer));
-            console.log(`[PDF Job] Successfully saved PDF locally to ${localPath}`);
-        } else {
-            console.warn(`[PDF Job] Local directory ${localDir} does not exist. Skipping local save.`);
+        if (!fs.existsSync(localDir)) {
+            fs.mkdirSync(localDir, { recursive: true });
         }
+        const localPath = path.join(localDir, 'vulnerability-report.pdf');
+        fs.writeFileSync(localPath, Buffer.from(pdfBuffer));
+        console.log(`[PDF Job] Successfully saved PDF locally to ${localPath}`);
 
         const destinationPath = `${repositoryName}/${reportData.scanId}/vulnerability-report.pdf`;
         await uploadPDFToGCS(Buffer.from(pdfBuffer), destinationPath);
@@ -38,7 +37,7 @@ function handlePredict(req, res) {
     req.on('data', chunk => {
         body += chunk.toString();
     });
-    req.on('end', () => {
+    req.on('end', async () => {
         try {
             const { scanId, algorithm, vulnerabilities, repositoryName } = JSON.parse(body);
             console.log("Scanning: " + scanId);
@@ -81,13 +80,14 @@ function handlePredict(req, res) {
                 detailedDecisions: detailedDecisions
             };
 
+            try {
+                await generateAndUploadReport(predictionResponse, repositoryName);
+            } catch (err) {
+                console.error(`[Background PDF Job Failed for ${scanId}]: ${err.message}`);
+            }
+
             res.writeHead(200);
             res.end(JSON.stringify(predictionResponse));
-
-            generateAndUploadReport(predictionResponse, repositoryName)
-                .catch(err => {
-                    console.error(`[Background PDF Job Failed for ${scanId}]: ${err.message}`);
-                });
 
         } catch (error) {
             console.error("Error in /predict:", error.message);
