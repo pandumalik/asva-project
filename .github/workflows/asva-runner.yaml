@@ -24,6 +24,10 @@ on:
         description: "Path to the helm chart inside the deployment target repo"
         required: false
         type: string
+      tag:
+        description: "Tag for the scanId"
+        required: false
+        type: string
   workflow_dispatch:
     inputs:
       directory-path:
@@ -44,6 +48,10 @@ on:
         type: string
       service:
         description: "Path to the helm chart inside the deployment target repo"
+        required: false
+        type: string
+      tag:
+        description: "Tag for the scanId"
         required: false
         type: string
 env:
@@ -323,7 +331,7 @@ jobs:
             > rendered-k8s-manifest.yaml
 
       - name: Install Trivy
-        uses: aquasecurity/setup-trivy@v0.2.3
+        uses: aquasecurity/setup-trivy@v0.3.1
 
       - name: View rendered manifest
         run: cat rendered-k8s-manifest.yaml
@@ -461,7 +469,12 @@ jobs:
         run: |
           echo "Combining all mapped reports..."
           REPORT_DIR="./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}"
-          SCAN_ID="scan-${{ github.run_id }}"
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            SCAN_ID="scan-${{ github.run_id }}"
+          else
+            SCAN_ID="$TAG"
+          fi
           echo "SCAN_ID=$SCAN_ID" >> $GITHUB_ENV
 
           find $REPORT_DIR -name 'mapped-*.json' -exec cat {} + | jq -s 'flatten' > combined_vulnerabilities.json || true
@@ -473,7 +486,7 @@ jobs:
 
           echo "Building final payload for /predict..."
           jq -n --rawfile vulns_str combined_vulnerabilities.json \
-                --arg scanid ${{ github.run_id }} \
+                --arg scanid "$SCAN_ID" \
                 --arg reponame "${{ env.SERVICE_NAME }}" \
              '{scanId: $scanid, algorithm: "rf", repositoryName: $reponame, vulnerabilities: ($vulns_str | fromjson)}' \
              > payload.json
@@ -498,9 +511,3 @@ jobs:
           else
             echo "No prediction response found. Skipping database save."
           fi
-
-      - name: Debug
-        run: |
-          ls -l
-          cat ./payload.json
-          cat ./combined_vulnerabilities.json

@@ -589,4 +589,5 @@ jobs:
       service-name: ${{ inputs.repository-name }}
       deployment-target: ${{ inputs.deployment-target }}
       service: ${{ inputs.service }}
+      tag: ${{ inputs.tag }}
     secrets: inherit

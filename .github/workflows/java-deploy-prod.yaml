@@ -1,0 +1,122 @@
+name: CI - PROD
+on:
+  workflow_call:
+    inputs:
+      artifact-path:
+        required: false
+        type: string
+      deployment-target:
+        required: false
+        type: string
+      extra-approvers:
+        description: "Extra approvers"
+        required: false
+        type: string
+      environment-name:
+        required: true
+        type: string
+        default: "prod"
+      repository-name:
+        required: true
+        type: string
+      runner:
+        type: string
+        description: "Runner to be used for this workflow"
+        required: false
+        default: ubuntu-latest
+      service:
+        required: true
+        type: string
+      tag:
+        required: false
+        type: string
+
+jobs:
+  vulnerability-approval:
+    name: Vulnerability Approval ( ${{ inputs.environment-name }} ) - ${{ inputs.deployment-target }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - name: Install poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Fetch ASVA Report PDF
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+               -d '{"repositoryName":"${{ inputs.repository-name }}", "scanId":"${{ inputs.tag }}"}' \
+               http://devops-deploy-assessment.tools.svc.cluster.local/report \
+               -o report.pdf \
+               --fail --show-error || echo "Failed to fetch report."
+
+      - name: Extract PDF Page 2 to Image
+        run: |
+          if [ -f "report.pdf" ]; then
+            pdftoppm report.pdf asva-report-page -png -f 2 -l 2
+            find . -maxdepth 1 -name "asva-report-page*.png" -exec mv {} asva-report.png \;
+          fi
+          if [ ! -f "asva-report.png" ]; then
+            echo "Missing report image" > asva-report.png
+          fi
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          create_credentials_file: "true"
+          workload_identity_provider: "${{ secrets.BFI_DEVSECOPS_WIF_PROVIDER }}"
+          service_account: ${{ secrets.BFI_DEVSECOPS_WIF_SA }}
+          token_format: "access_token"
+          access_token_lifetime: "1200s"
+
+      - name: Upload Report Image to GCS
+        uses: google-github-actions/upload-cloud-storage@v3
+        with:
+          path: asva-report.png
+          destination: vulnerability-report-logs/${{ inputs.repository-name }}/${{ inputs.tag }}
+          parent: false
+
+      - uses: trstringer/manual-approval@v1
+        with:
+          secret: ${{ secrets.GH_PAT }}
+          approvers: tribe-bravo-sre, ${{ inputs.extra-approvers }}
+          minimum-approvals: 2
+          approved-words: "approve,yes,go,deploy"
+          denied-words: "deny,decline,no,hold"
+          issue-body: |
+            Please approve or deny the deployment of **${{ inputs.repository-name }}** to **${{ inputs.environment-name }}**.
+
+            ### Vulnerability Report Overview
+            ![ASVA Report](https://storage.googleapis.com/vulnerability-report-logs/${{ inputs.repository-name }}/${{ inputs.tag }}/asva-report.png)
+
+  update-deployment:
+    name: Update deployment ( ${{ inputs.environment-name }} ) - ${{ inputs.deployment-target }}
+    needs: vulnerability-approval
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout selected ref
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bfi-finance/${{ inputs.deployment-target }}
+          token: ${{ secrets.GH_PAT }}
+          path: ${{ inputs.deployment-target }}
+          fetch-depth: 1
+
+      - name: Update Image Version in the related HelmChart values.yaml
+        uses: fjogeleit/yaml-update-action@v0.7.0
+        with:
+          valueFile: ${{ inputs.service }}/values-${{ inputs.environment-name }}.yaml
+          propertyPath: "*.image.tag"
+          value: ${{ inputs.tag }}
+          repository: bfi-finance/${{ inputs.deployment-target }}
+          message: "chore(deploy): [${{ inputs.environment-name }}] Update service (${{ inputs.repository-name }}) image version to (${{ inputs.environment-name }})"
+          createPR: false
+          branch: master
+          token: ${{ secrets.GH_PAT }}
+          workDir: ${{ inputs.deployment-target }}
