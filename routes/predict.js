@@ -75,6 +75,7 @@ function handlePredict(req, res) {
 
             const predictionResponse = {
                 scanId: scanId,
+                repositoryName: repositoryName,
                 overallRecommendation: overallRecommendation,
                 algorithmUsed: algorithm,
                 detailedDecisions: detailedDecisions

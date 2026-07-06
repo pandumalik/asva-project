@@ -441,10 +441,20 @@ jobs:
           merge-multiple: true
           path: ./scan-report
 
+      - name: Setup SCAN_ID
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            SCAN_ID="scan-${{ github.run_id }}"
+          else
+            SCAN_ID="$TAG"
+          fi
+          echo "SCAN_ID=$SCAN_ID" >> $GITHUB_ENV
+
       - name: Create Dir
         run: |
-          mkdir -p ./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}
-          mv ./scan-report/*.json ./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}/
+          mkdir -p ./scan-report/${{ env.SERVICE_NAME }}/${{ env.SCAN_ID }}
+          mv ./scan-report/*.json ./scan-report/${{ env.SERVICE_NAME }}/${{ env.SCAN_ID }}/
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
@@ -468,14 +478,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "Combining all mapped reports..."
-          REPORT_DIR="./scan-report/${{ env.SERVICE_NAME }}/${{ github.run_id }}"
-          TAG="${{ inputs.tag }}"
-          if [ -z "$TAG" ]; then
-            SCAN_ID="scan-${{ github.run_id }}"
-          else
-            SCAN_ID="$TAG"
-          fi
-          echo "SCAN_ID=$SCAN_ID" >> $GITHUB_ENV
+          REPORT_DIR="./scan-report/${{ env.SERVICE_NAME }}/${{ env.SCAN_ID }}"
 
           find $REPORT_DIR -name 'mapped-*.json' -exec cat {} + | jq -s 'flatten' > combined_vulnerabilities.json || true
 
@@ -486,7 +489,7 @@ jobs:
 
           echo "Building final payload for /predict..."
           jq -n --rawfile vulns_str combined_vulnerabilities.json \
-                --arg scanid "$SCAN_ID" \
+                --arg scanid "${{ env.SCAN_ID }}" \
                 --arg reponame "${{ env.SERVICE_NAME }}" \
              '{scanId: $scanid, algorithm: "rf", repositoryName: $reponame, vulnerabilities: ($vulns_str | fromjson)}' \
              > payload.json
