@@ -2,6 +2,9 @@ const { getModels } = require('../models');
 const { predictWithRandomForest, predict } = require('../utils/ml');
 const { generatePDFService } = require('../utils/pdf');
 const { uploadPDFToGCS } = require('../utils/gcs');
+const PromptBuilder = require('../utils/promptBuilder');
+const { querySLM } = require('../utils/slm');
+const PatchVerifier = require('../utils/verifier');
 
 const fs = require('fs');
 const path = require('path');
@@ -39,7 +42,7 @@ function handlePredict(req, res) {
     });
     req.on('end', async () => {
         try {
-            const { scanId, algorithm, vulnerabilities, repositoryName } = JSON.parse(body);
+            const { scanId, algorithm, vulnerabilities, repositoryName, model } = JSON.parse(body);
             console.log("Scanning: " + scanId);
 
             if (!scanId || !algorithm || !['id3', 'rf'].includes(algorithm) || !Array.isArray(vulnerabilities) || !repositoryName) {
@@ -55,6 +58,8 @@ function handlePredict(req, res) {
 
             let detailedDecisions = [];
             let overallRecommendation = "Deploy";
+
+            // Tier 1: Deterministic Risk Gating
             vulnerabilities.forEach(vuln => {
                 let decision;
                 if (algorithm === 'rf') {
@@ -65,7 +70,8 @@ function handlePredict(req, res) {
                 detailedDecisions.push({
                     vulnerability: vuln,
                     decision: decision,
-                    userDecision: ""
+                    userDecision: "",
+                    remediation: null
                 });
             });
 
@@ -73,11 +79,71 @@ function handlePredict(req, res) {
                 overallRecommendation = "Hold";
             }
 
+            // Tier 2: Grounded SLM Generative Remediation for 'Hold' Findings
+            let totalLatency = 0;
+            let remediationRuns = 0;
+            let verifiedCount = 0;
+
+            for (let item of detailedDecisions) {
+                if (item.decision === 'Hold') {
+                    remediationRuns++;
+                    try {
+                        // 1. Build "Debug Before You Guess" Diagnostic Prompt
+                        const promptPayload = PromptBuilder.buildRemediationPrompt(item.vulnerability);
+
+                        // 2. Query Local SLM Runner
+                        const slmResult = await querySLM(promptPayload, model);
+                        totalLatency += slmResult.latencyMs || 0;
+
+                        // 3. Closed-Loop Verification Gate V(Delta(v_j))
+                        const verification = await PatchVerifier.verify(slmResult, item.vulnerability);
+                        if (verification.verified) {
+                            verifiedCount++;
+                        }
+
+                        item.remediation = {
+                            status: verification.verified ? 'VERIFIED' : 'ESCALATE_HUMAN',
+                            dispatch: verification.dispatch,
+                            modelUsed: slmResult.model,
+                            patchDiff: slmResult.patchDiff,
+                            latencyMs: slmResult.latencyMs,
+                            verificationDetails: {
+                                verified: verification.verified,
+                                stage: verification.stage,
+                                reason: verification.reason
+                            }
+                        };
+                    } catch (slmErr) {
+                        console.error(`[Tier 2 Error] Failed remediation for ${item.vulnerability.vulnerabilityName}:`, slmErr.message);
+                        item.remediation = {
+                            status: 'ESCALATE_HUMAN',
+                            dispatch: 'ESCALATE_HUMAN_REVIEW',
+                            error: slmErr.message
+                        };
+                    }
+                }
+            }
+
+            const patchCorrectnessRate = remediationRuns > 0
+                ? Number(((verifiedCount / remediationRuns) * 100).toFixed(2))
+                : 100.0;
+            const avgLatencyMs = remediationRuns > 0
+                ? Number((totalLatency / remediationRuns).toFixed(2))
+                : 0;
+
             const predictionResponse = {
                 scanId: scanId,
                 repositoryName: repositoryName,
                 overallRecommendation: overallRecommendation,
                 algorithmUsed: algorithm,
+                slmRemediationSummary: {
+                    tier2Triggered: overallRecommendation === 'Hold',
+                    totalHoldCount: remediationRuns,
+                    verifiedPatchesCount: verifiedCount,
+                    patchCorrectnessRate: patchCorrectnessRate,
+                    avgLatencyMs: avgLatencyMs,
+                    modelUsed: model || 'default'
+                },
                 detailedDecisions: detailedDecisions
             };
 

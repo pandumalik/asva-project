@@ -42,16 +42,34 @@ async function insertVulnerabilities(vulns) {
     const paramGroups = [];
     let paramIndex = 1;
     for (const vuln of vulns) {
-        paramGroups.push(`($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`);
+        const lineRangeStr = vuln.lineRange ? (typeof vuln.lineRange === 'object' ? `${vuln.lineRange.start}-${vuln.lineRange.end}` : String(vuln.lineRange)) : null;
+
+        paramGroups.push(`($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`);
         values.push(
-            vuln.language, vuln.scanType, vuln.vulnerabilityName, vuln.severity, vuln.deploymentDecision,
-            vuln.scanId, vuln.repositoryName
+            vuln.language,
+            vuln.scanType,
+            vuln.vulnerabilityName,
+            vuln.severity,
+            vuln.deploymentDecision,
+            vuln.scanId,
+            vuln.repositoryName,
+            vuln.cweId || null,
+            vuln.cveId || null,
+            vuln.filePath || null,
+            lineRangeStr,
+            vuln.remediationPatch || null,
+            vuln.remediationModel || null,
+            vuln.verificationStatus || null,
+            vuln.recommendationLatencyMs || null,
+            vuln.patchCorrectness !== undefined ? vuln.patchCorrectness : false
         );
     }
     const queryText = `
         INSERT INTO vulnerabilities (
             language, "scanType", "vulnerabilityName", severity, "deploymentDecision",
-            "scanId", "repositoryName"
+            "scanId", "repositoryName", "cweId", "cveId", "filePath", "lineRange",
+            "remediationPatch", "remediationModel", "verificationStatus",
+            "recommendationLatencyMs", "patchCorrectness"
         )
         VALUES ${paramGroups.join(', ')}
         RETURNING id
@@ -100,9 +118,36 @@ async function getVulnerabilitiesByScan(scanId, repositoryName) {
     }
 }
 
+async function insertBenchmarkRun(benchmarkData) {
+    const { scanId, modelName, totalVulnerabilities, validPatchesCount, patchCorrectnessRate, avgLatencyMs } = benchmarkData;
+    const client = new Client(dbConfig);
+    const queryText = `
+        INSERT INTO model_benchmarks (
+            "scanId", "modelName", "totalVulnerabilities", "validPatchesCount",
+            "patchCorrectnessRate", "avgLatencyMs"
+        )
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING id
+    `;
+    try {
+        await client.connect();
+        const res = await client.query({
+            text: queryText,
+            values: [scanId, modelName, totalVulnerabilities, validPatchesCount, patchCorrectnessRate, avgLatencyMs]
+        });
+        return res;
+    } catch (err) {
+        console.error("Failed to insert benchmark run:", err);
+        throw err;
+    } finally {
+        await client.end();
+    }
+}
+
 module.exports = {
     loadDataFromDB,
     loadDataFromFile,
     insertVulnerabilities,
-    getVulnerabilitiesByScan
+    getVulnerabilitiesByScan,
+    insertBenchmarkRun
 };

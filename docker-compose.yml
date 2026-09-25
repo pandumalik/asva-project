@@ -42,6 +42,19 @@ services:
       timeout: 5s
       retries: 5
 
+  # Tier 2: Local SLM Engine (Ollama / vLLM compatible)
+  # Runs Qwen 2.5 Coder, IBM Granite Code, or LLaMA 3.1 entirely on-premise
+  ollama-slm:
+    image: ollama/ollama:latest
+    container_name: asva_ollama_engine
+    networks:
+      - sonar-net
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
 networks:
   sonar-net:
     driver: bridge
@@ -51,3 +64,4 @@ volumes:
   sonarqube_extensions:
   sonarqube_logs:
   postgres_data:
+  ollama_models:

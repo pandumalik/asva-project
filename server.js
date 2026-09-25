@@ -9,6 +9,7 @@ const handleRetrain = require('./routes/retrain');
 const handleVulnerability = require('./routes/vulnerability');
 const handleReport = require('./routes/report');
 const handleCompare = require('./routes/compare');
+const handleBenchmark = require('./routes/benchmark');
 
 const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
@@ -25,6 +26,8 @@ const server = http.createServer((req, res) => {
         handleReport(req, res);
     } else if (req.url === '/compare' && req.method === 'POST') {
         handleCompare(req, res);
+    } else if (req.url === '/benchmark' && req.method === 'POST') {
+        handleBenchmark(req, res);
     } else {
         res.writeHead(404);
         res.end(JSON.stringify({ error: "Not Found" }));

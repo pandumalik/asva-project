@@ -242,6 +242,73 @@ async function generatePDFService(reportData, companyName, repoName) {
         }
     });
 
+    // Check if there are SLM remediations to display
+    const remediatedItems = reportData.detailedDecisions.filter(item => item.remediation && (item.remediation.patchDiff || item.remediation.status));
+    if (remediatedItems.length > 0) {
+        doc.addPage('a4', 'landscape');
+
+        doc.setFontSize(22);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(40, 40, 40);
+        doc.text('Tier 2 SLM Remediations & PR Patches', 15, 20);
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'italic');
+        doc.setTextColor(100, 100, 100);
+        doc.text('Synthesized under the "Debug Before You Guess" paradigm with Closed-Loop Verification.', 15, 27);
+
+        const remediationHead = [['Vulnerability / CWE', 'Target File', 'SLM Model', 'Latency', 'Verification', 'Remediation Diff / Action']];
+        const remediationBody = remediatedItems.map(item => {
+            const vuln = item.vulnerability;
+            const rem = item.remediation;
+            const fileInfo = vuln.filePath ? `${vuln.filePath}${vuln.lineRange?.start ? `:${vuln.lineRange.start}` : ''}` : 'N/A';
+            const patchSnippet = rem.patchDiff ? (rem.patchDiff.length > 250 ? rem.patchDiff.substring(0, 250) + '...' : rem.patchDiff) : (rem.error || 'No patch generated');
+
+            return [
+                `${vuln.vulnerabilityName}\n(${vuln.cweId || vuln.scanType})`,
+                fileInfo,
+                rem.modelUsed || 'default',
+                rem.latencyMs ? `${rem.latencyMs}ms` : 'N/A',
+                rem.status === 'VERIFIED' ? '[VERIFIED]' : '[ESCALATE]',
+                patchSnippet
+            ];
+        });
+
+        autoTable(doc, {
+            head: remediationHead,
+            body: remediationBody,
+            startY: 32,
+            margin: { top: 32, left: 15, right: 15 },
+            headStyles: {
+                fillColor: [39, 174, 96],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold'
+            },
+            alternateRowStyles: {
+                fillColor: [248, 249, 250]
+            },
+            columnStyles: {
+                0: { cellWidth: 55 },
+                1: { cellWidth: 45 },
+                2: { cellWidth: 35 },
+                3: { cellWidth: 20 },
+                4: { cellWidth: 28 },
+                5: { cellWidth: 84, font: 'courier', fontSize: 8 }
+            },
+            didParseCell: function (data) {
+                if (data.column.index === 4 && data.cell.section === 'body') {
+                    if (data.cell.raw === '[VERIFIED]') {
+                        data.cell.styles.textColor = [39, 174, 96];
+                        data.cell.styles.fontStyle = 'bold';
+                    } else {
+                        data.cell.styles.textColor = [230, 126, 34];
+                        data.cell.styles.fontStyle = 'bold';
+                    }
+                }
+            }
+        });
+    }
+
     return doc.output('arraybuffer');
 }
 

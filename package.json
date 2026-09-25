@@ -4,7 +4,8 @@
     "description": "A Node.js service for vulnerability prediction and PDF report generation.",
     "main": "server.js",
     "scripts": {
-        "start": "node server.js"
+        "start": "node server.js",
+        "test": "node scripts/test-slm.js"
     },
     "keywords": [
         "pdf",

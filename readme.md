@@ -1,55 +1,72 @@
 # ASVA: Intelligent Vulnerability Prediction & Report Service
 
-ASVA (Advanced Security Vulnerability Assessor) is a full-suite intelligent DevSecOps platform spanning local development, CI/CD pipelines, Machine Learning decision making, and Reporting. 
+ASVA (Advanced Security Vulnerability Assessor) is a full-suite intelligent DevSecOps platform spanning local development, CI/CD pipelines, Dual-Tier Machine Learning & SLM decision-making, and Closed-Loop Remediation. 
 
-It acts as an automated security engineer, evaluating scan results from industry-standard tools (SonarQube, Snyk, Trivy, Checkov), running them through trained machine learning models, and automatically deciding whether an application is safe to `Deploy` or must be put on `Hold`.
+It acts as an automated security engineer, evaluating scan results from industry-standard tools (SonarQube, Snyk, Trivy, Checkov), running them through trained machine learning models, and under the **"Debug Before You Guess"** paradigm, automatically synthesizing verified code diffs and Kubernetes hardening manifests for findings put on `Hold`.
 
 ## Core Capabilities
 
-### 🧠 Machine Learning Engine
-ASVA leverages advanced Machine Learning algorithms (Random Forest and ID3 decision trees) to evaluate SAST (Static Application Security Testing) and IAC (Infrastructure as Code) scan results. By analyzing the severity, scan type, and programming language of vulnerabilities, the engine automatically predicts a deployment decision without requiring manual security reviews.
+### 🧠 Tier 1: Deterministic ML Risk Gating
+ASVA leverages high-speed, auditable Machine Learning algorithms (Random Forest and ID3 decision trees) to evaluate SAST, SCA, and IaC scan results. By analyzing normalized feature vectors $\mathbf{x} = [\text{CVSS}, \text{Reachability}, \text{Privilege}, \text{Age}]^T$, the engine deterministically predicts whether an artifact is safe to `Deploy` or must be put on `Hold`.
 
-### 📄 Automated PDF Reports
+### 🤖 Tier 2: Generative SLM Remediation ("Debug Before You Guess")
+For all vulnerabilities placed on `Hold`, ASVA triggers an on-premise Small Language Model (SLM) remediation engine. Rather than ungrounded guessing from raw repository diffs, ASVA compiles a structured **Diagnostic Tuple**:
+$$\mathcal{D}(v_j) = \langle \text{CWE\_ID}, \text{FilePath}, \text{LineRange}, \mathbf{x}_{v_j}, \mathcal{S}_{ast}, \mathcal{K}_{ctx} \rangle$$
+Conditioned on concrete execution invariants and Kubernetes configuration context (KubeGuard paradigm), the engine synthesizes minimal, syntax-accurate patch diffs.
+
+Supported Local SLM Candidates (Ollama / vLLM):
+- **LLaMA-3.1 (8B):** Baseline for microservice root cause analysis.
+- **Qwen 2.5 Coder (7B / 3B):** Candidate 1 for syntax-accurate source code synthesis.
+- **IBM Granite 3.3/4.1 Code (8B / 3B):** Candidate 2 for cloud-native Kubernetes YAML hardening.
+
+### 🛡️ Closed-Loop Verification Gate ($\mathcal{V}$)
+Candidate patches are not trusted blindly. Every patch is evaluated across 3 levels:
+1. **Syntactic Integrity:** Ensures standard unified diff structure without hallucinated text or apologies.
+2. **IaC Manifest Linting:** Validates YAML structure for Kubernetes resources.
+3. **ML Risk Re-Scoring:** Verifies that applying the fix mitigates the risk profile under the Tier 1 classifier.
+If $\mathcal{V}=1$, the patch is approved for Pull Request injection; otherwise, it is safely escalated for human review.
+
+### 📄 Automated PDF Reports with Remediations
 For every scan processed, ASVA automatically renders a beautifully styled PDF report complete with:
 - Summary metrics and pie-chart breakdowns of vulnerabilities.
 - A prioritized list of every vulnerability discovered.
-- The overall deployment recommendation.
-Reports are instantly cached on the server and permanently backed up to Google Cloud Storage (GCS).
+- Dedicated chapter of **Verified SLM Remediations & PR Patches** with diff previews and latency badges.
+Reports are cached locally and permanently backed up to Google Cloud Storage (GCS).
 
 ### 🗄️ Historical Database & Auto-Retraining
-Every prediction and human-override is permanently persisted to a PostgreSQL database (`/vulnerability`). The ML models can be hot-swapped and retrained on-the-fly (`/retrain`) using this historical data without needing to restart the server! As developers override or confirm decisions, the engine gets smarter.
+Every prediction, generated patch, and human override is permanently persisted to PostgreSQL (`/vulnerability`). The ML models can be hot-retrained on-the-fly (`/retrain`), while the new `model_benchmarks` table records empirical research data for model comparisons.
 
 ### 💻 Local Developer Runners (`scripts/`)
-Developers don't have to wait for CI/CD to get security feedback! ASVA provides powerful local execution scripts (`scripts/local-runner.ps1`) that:
-- Automatically detect the project language (Go, Java, Node.js).
-- Spin up SonarQube, Snyk, Trivy, and Checkov locally via Docker.
-- Normalize all outputs into a universal ASVA JSON schema.
-- Ping the local ASVA API to generate predictions entirely offline.
-
-### ⚙️ Reusable GitHub Actions Pipelines
-The repository serves as a centralized DevSecOps hub. It provides a highly configurable reusable workflow (`.github/workflows/asva-runner.yaml`) that can be called by any microservice pipeline in the organization. It dynamically resolves the caller's repository, checks out their Helm charts, runs the security scans, pushes the data to the API, saves the results to the database, and attaches the PDF report directly to the GitHub Actions run artifact!
+Developers can run security scans and get SLM remediations completely offline:
+```powershell
+.\scripts\local-runner.ps1 -RepoPath "data\apps-repo\java\bfi-incentive-api"
+```
+The script detects the project language, spins up Docker scanners, invokes the local ASVA service, and saves verified patch diffs directly into `remediations/patch-<index>.diff`.
 
 ---
 
 ## API Endpoints Reference
 
 - **`GET /health`**
-  Returns the health status of the API and its internal components.
+  Returns the health status of the API, ML models, and internal components.
   
 - **`POST /predict`**
-  The core ML prediction engine. Accepts a JSON payload of normalized vulnerability findings and returns detailed decisions and an overall `Deploy`/`Hold` recommendation.
+  The core dual-tier triage engine. Accepts normalized vulnerability findings, performs Tier 1 risk gating, runs Tier 2 SLM remediation for any `Hold` findings, and executes closed-loop verification.
+
+- **`POST /benchmark`**
+  Dedicated research endpoint (RQ3). Runs the findings across candidate models (LLaMA-3.1 vs. Qwen 2.5 Coder vs. IBM Granite) simultaneously, computing Patch Correctness Rate ($PCR$), average latency ($T_{rec}$), and syntax validity.
 
 - **`POST /report`**
   Instantly streams the dynamically generated PDF report for a given `scanId` and `repositoryName`. Falls back to Google Cloud Storage if the file is not found locally.
 
 - **`POST /vulnerability`**
-  Inserts scan results and human-overrides into the PostgreSQL database to permanently record the pipeline outcome.
+  Inserts scan results, SLM remediation outputs, and human-overrides into PostgreSQL.
 
 - **`GET /retrain`**
-  Initiates a hot-retraining cycle of the Machine Learning models using the latest data inside the database.
+  Initiates a hot-retraining cycle of the Machine Learning models using the latest database records.
 
 - **`POST /compare`**
-  Compares two different scans to highlight new vulnerabilities introduced or resolved between pipeline runs.
+  Compares two different scans to highlight resolved, persisting, or newly introduced vulnerabilities.
 
 ---
 

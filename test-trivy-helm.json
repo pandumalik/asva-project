@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.71.2"
+  },
+  "ReportID": "01a0d79a-5bed-70e6-a5e1-edfe0945f734",
+  "CreatedAt": "2026-09-25T15:06:52.653059+07:00",
+  "ArtifactName": "data/helm-repo/bfi-incentive-api",
+  "ArtifactType": "filesystem"
+}

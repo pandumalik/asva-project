@@ -27,6 +27,21 @@ const gcsStorage = new Storage({
     projectId: gcsConfig.GCP_PROJECT_ID
 });
 
+const slmConfig = {
+    enabled: process.env.SLM_ENABLED === 'true' || process.env.SLM_ENABLED === undefined,
+    host: process.env.SLM_HOST || 'localhost',
+    port: process.env.SLM_PORT || 11434,
+    defaultModel: process.env.SLM_MODEL || 'qwen2.5-coder:7b',
+    timeout: parseInt(process.env.SLM_TIMEOUT || '30000', 10),
+    candidateModels: {
+        BASELINE: 'llama3.1:8b',
+        QWEN_CODER: 'qwen2.5-coder:7b',
+        QWEN_LIGHT: 'qwen2.5-coder:3b',
+        IBM_GRANITE: 'granite3.3-code:8b',
+        IBM_GRANITE_SMALL: 'granite3.3-code:3b'
+    }
+};
+
 module.exports = {
     PORT,
     DATA_FILE,
@@ -38,6 +53,7 @@ module.exports = {
     dbConfig,
     gcsConfig,
     gcsStorage,
+    slmConfig,
     Client,
     fs
 };

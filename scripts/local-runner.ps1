@@ -483,6 +483,40 @@ try {
     $PredictResponse = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/predict" -InFile (Join-Path $OutputPath 'payload.json') -ContentType 'application/json' -ErrorAction Stop
     Write-Host "Vulnerability prediction decision: $($PredictResponse.overallRecommendation)"
     Write-Host "PDF report generated successfully."
+
+    # Check for Tier 2 SLM Remediations
+    if ($PredictResponse.slmRemediationSummary -and $PredictResponse.slmRemediationSummary.totalHoldCount -gt 0) {
+        Write-Host ""
+        Write-Host "-------------------------------------------------------------------------"
+        Write-Host "             TIER 2 SLM REMEDIATION ENGINE (Debug Before You Guess)      "
+        Write-Host "-------------------------------------------------------------------------"
+        Write-Host "Model Evaluated        : $($PredictResponse.slmRemediationSummary.modelUsed)"
+        Write-Host "Findings on Hold       : $($PredictResponse.slmRemediationSummary.totalHoldCount)"
+        Write-Host "Verified Patches       : $($PredictResponse.slmRemediationSummary.verifiedPatchesCount)"
+        Write-Host "Patch Correctness Rate : $($PredictResponse.slmRemediationSummary.patchCorrectnessRate)%"
+        Write-Host "Average Latency (T_rec): $($PredictResponse.slmRemediationSummary.avgLatencyMs) ms"
+        Write-Host ""
+
+        $RemediationDir = Join-Path $OutputPath "remediations"
+        if (-not (Test-Path $RemediationDir)) {
+            New-Item -ItemType Directory -Path $RemediationDir -Force | Out-Null
+        }
+
+        $patchIndex = 1
+        foreach ($item in $PredictResponse.detailedDecisions) {
+            if ($item.remediation -and $item.remediation.patchDiff) {
+                $statusTag = if ($item.remediation.status -eq 'VERIFIED') { "[VERIFIED PATCH]" } else { "[ESCALATED TO HUMAN]" }
+                Write-Host "$statusTag $($item.vulnerability.vulnerabilityName) ($($item.vulnerability.severity))"
+                if ($item.vulnerability.filePath) {
+                    Write-Host "   File: $($item.vulnerability.filePath)"
+                }
+                $patchFile = Join-Path $RemediationDir "patch-$patchIndex.diff"
+                $item.remediation.patchDiff | Out-File -FilePath $patchFile -Encoding utf8 -Force
+                Write-Host "   Saved Diff: $patchFile"
+                $patchIndex++
+            }
+        }
+    }
 } catch {
     Write-Warning "Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start)."
 }

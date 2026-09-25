@@ -1,0 +1,7 @@
+so actualy theres an revision regarding this project. you may read he revision needed in D:\OneDrive - Telkom University\thesis
+
+might as well read the bimbingan directory "addition-07-09-2026.md" to get more context about the revision
+
+please suggest me an change to be made for this project to accomodate these addition/revision 
+
+and in the end please write the changes in changes/revision-07-09-2026.md

@@ -410,6 +410,42 @@ if curl -s -f -X POST -H "Content-Type: application/json" -d @"$OUTPUT_PATH/payl
     PREDICT_DECISION=$(node -e "const fs = require('fs'); try { console.log(JSON.parse(fs.readFileSync('$OUTPUT_PATH/predict-response.json', 'utf8')).overallRecommendation); } catch(e) { console.log('Unknown'); }" 2>/dev/null || echo "Unknown")
     echo "Vulnerability prediction decision: $PREDICT_DECISION"
     echo "PDF report generated successfully."
+
+    # Parse and display Tier 2 SLM Remediations
+    node -e "
+    const fs = require('fs');
+    try {
+        const resp = JSON.parse(fs.readFileSync('$OUTPUT_PATH/predict-response.json', 'utf8'));
+        const sum = resp.slmRemediationSummary;
+        if (sum && sum.totalHoldCount > 0) {
+            console.log('\n-------------------------------------------------------------------------');
+            console.log('             TIER 2 SLM REMEDIATION ENGINE (Debug Before You Guess)      ');
+            console.log('-------------------------------------------------------------------------');
+            console.log('Model Evaluated        : ' + sum.modelUsed);
+            console.log('Findings on Hold       : ' + sum.totalHoldCount);
+            console.log('Verified Patches       : ' + sum.verifiedPatchesCount);
+            console.log('Patch Correctness Rate : ' + sum.patchCorrectnessRate + '%');
+            console.log('Average Latency (T_rec): ' + sum.avgLatencyMs + ' ms\n');
+
+            const remDir = '$OUTPUT_PATH/remediations';
+            if (!fs.existsSync(remDir)) fs.mkdirSync(remDir, { recursive: true });
+
+            let idx = 1;
+            resp.detailedDecisions.forEach(item => {
+                if (item.remediation && item.remediation.patchDiff) {
+                    const tag = item.remediation.status === 'VERIFIED' ? '[VERIFIED PATCH]' : '[ESCALATED TO HUMAN]';
+                    console.log(tag + ' ' + item.vulnerability.vulnerabilityName + ' (' + item.vulnerability.severity + ')');
+                    if (item.vulnerability.filePath) console.log('   File: ' + item.vulnerability.filePath);
+                    const patchPath = remDir + '/patch-' + idx + '.diff';
+                    fs.writeFileSync(patchPath, item.remediation.patchDiff, 'utf8');
+                    console.log('   Saved Diff: ' + patchPath);
+                    idx++;
+                }
+            });
+        }
+    } catch (e) {}
+    " 2>/dev/null || true
+
     rm -f "$OUTPUT_PATH/predict-response.json"
 else
     echo "Warning: Could not connect to prediction service at http://localhost:8080/predict. Please ensure it is running (npm start)." >&2
